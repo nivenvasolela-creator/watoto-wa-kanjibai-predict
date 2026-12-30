@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
-BASE = 'https://site.api.espn.com/apis/site/v2/sports'
+BASE = 'https://site.web.api.espn.com/apis/site/v2/sports'
 SPORT_PATH = {'football': 'soccer', 'basketball': 'basketball', 'tennis': 'tennis'}
 
 LEAGUES = {
