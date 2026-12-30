@@ -634,23 +634,23 @@ async function renderOverview(el) {
         <h3>${esc(topPick.home)} vs ${esc(topPick.away)}</h3>
         <div class="grid">
           <div class="item">
-            <div class="lbl">Model probability</div>
+            <div class="lbl">Our chance %</div>
             <div class="val pos">${fmtPct(topPick.model_probability)}</div>
           </div>
           <div class="item">
-            <div class="lbl">Market implied</div>
+            <div class="lbl">Bookie chance %</div>
             <div class="val">${fmtPct(topPick.market_probability)}</div>
           </div>
           <div class="item">
-            <div class="lbl">Estimated edge</div>
+            <div class="lbl">Edge %</div>
             <div class="val pos">${fmtPct(topPick.edge)}</div>
           </div>
           <div class="item">
-            <div class="lbl">Expected value</div>
-            <div class="val pos">${fmtPct(topPick.expected_value)}</div>
+            <div class="lbl">Profit per 1K</div>
+            <div class="val pos">TZS ${((topPick.expected_value ?? 0) * 1000).toFixed(0)}</div>
           </div>
           <div class="item">
-            <div class="lbl">Best price</div>
+            <div class="lbl">Best odds</div>
             <div class="val">${fmtOdds(topPick.decimal_odds)}</div>
           </div>
           <div class="item">
@@ -658,16 +658,16 @@ async function renderOverview(el) {
             <div class="val">${topPick.fair_odds ? topPick.fair_odds.toFixed(2) : '—'}</div>
           </div>
           <div class="item">
-            <div class="lbl">Bookmakers</div>
+            <div class="lbl">Books</div>
             <div class="val">${fmtNum(topPick.book_count)}</div>
           </div>
           <div class="item">
-            <div class="lbl">Confidence</div>
+            <div class="lbl">Conf</div>
             <div class="val" style="color:${confColor(topPick.confidence)}">${topPick.confidence}</div>
           </div>
         </div>
         <div style="margin-top:12px;font-size:11px;color:var(--text-dim)">
-          EV = (model probability × decimal odds) − 1 · Kelly stake = EV ÷ (odds − 1) · Data: ${fmtTime(topPick.captured_at)}
+          Profit per 1K TZS = profit if you stake 1,000 shillings · Data: ${fmtTime(topPick.captured_at)}
         </div>
       </div>
     `;
@@ -870,13 +870,13 @@ async function renderPredictions(el) {
     <div class="pagehead">
       <div class="eyebrow">Predictions</div>
       <h1>EV picks board</h1>
-      <div class="desc">Value picks where the best price beats the consensus. Live picks — build and bet.</div>
+      <div class="desc">Best price picks — build and bet.</div>
       <div class="actions" style="margin-top:12px">
-        <label style="font-size:11px;color:var(--text-secondary);font-weight:700;letter-spacing:.3px">Min EV</label>
+        <label style="font-size:11px;color:var(--text-secondary);font-weight:700;letter-spacing:.3px">Min profit</label>
         <select id="predMinEV" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);color:var(--text);font-size:12px">
-          <option value="0.02">2% EV</option>
-          <option value="0.05">5% EV</option>
-          <option value="0.10">10% EV</option>
+          <option value="0.02">2% profit</option>
+          <option value="0.05">5% profit</option>
+          <option value="0.10">10% profit</option>
         </select>
         <button class="btn btn-sm primary" id="predBuild">Build picks now</button>
       </div>
@@ -889,22 +889,22 @@ async function renderPredictions(el) {
       </div>
       <div class="metric">
         <div class="num">${picks.filter(p => (p.expected_value ?? 0) > 0.08).length}</div>
-        <div class="txt">High confidence</div>
+        <div class="txt">Strong picks</div>
       </div>
       <div class="metric">
         <div class="num">${fmtOdds(picks.reduce((m, p) => Math.max(m, p.decimal_odds ?? 0), 0))}</div>
-        <div class="txt">Best price</div>
+        <div class="txt">Best odds</div>
       </div>
     </div>
 
     <div class="tablewrap">
       <table class="table">
         <thead><tr>
-          <th>Fixture</th><th>Starts</th><th>Market</th><th>Pick</th><th>Price</th><th>Fair</th><th>Edge</th><th>EV</th><th>Books</th><th>Conf</th>
+          <th>Fixture</th><th>Time</th><th>Market</th><th>Pick</th><th>Odds</th><th>Real odds</th><th>Edge %</th><th>Profit per 1K TZS</th><th>Books</th><th>Conf</th>
         </tr></thead>
         <tbody id="predTable">
-          ${picks.length === 0 ? '<tr><td colspan="10" class="empty">No value picks above your EV threshold. Sync live data and build picks.</td></tr>' : picks.map(p => {
-            const kelly = ((p.expected_value ?? 0) / (p.decimal_odds - 1) * 100).toFixed(1);
+          ${picks.length === 0 ? '<tr><td colspan="10" class="empty">No value picks above your profit threshold. Sync live data and build picks.</td></tr>' : picks.map(p => {
+            const stakePer1k = ((p.expected_value ?? 0) * 1000).toFixed(0);
             return `
               <tr>
                 <td><b>${esc(p.home)}</b> vs <b>${esc(p.away)}</b><div style="font-size:9px;color:var(--text-dim)">${esc(p.competition || '')}</div></td>
@@ -914,9 +914,9 @@ async function renderPredictions(el) {
                 <td class="tnum odd best">${fmtOdds(p.decimal_odds)}</td>
                 <td class="tnum">${p.fair_odds ? p.fair_odds.toFixed(2) : '—'}</td>
                 <td class="tnum">${fmtPct(p.edge)}</td>
-                <td class="tnum odd best">${fmtPct(p.expected_value)}</td>
+                <td class="tnum odd best">TZS ${stakePer1k}</td>
                 <td class="tnum">${fmtNum(p.book_count)}</td>
-                <td><span class="badge accent" style="color:${confColor(p.confidence)}">${p.confidence}</span><div style="font-size:9px;color:var(--text-dim);margin-top:2px">kelly ${kelly}%</div></td>
+                <td><span class="badge accent" style="color:${confColor(p.confidence)}">${p.confidence}</span></td>
               </tr>
             `;
           }).join('')}
@@ -924,8 +924,7 @@ async function renderPredictions(el) {
       </table>
     </div>
     <div class="notice">
-      <strong>How to read it:</strong> The model probability is derived from the baseline engine. EV = (model probability × decimal odds) − 1.
-      Kelly stake = EV ÷ (odds − 1). A pick shows only when the best price beats the consensus by at least 2% EV.
+      <strong>How to read it:</strong> Odds = bookmaker price. Real odds = fair price without bookie cut. Edge % = how much better our price is. Profit per 1K TZS = what you win per 1,000 shillings staked if you win.
       <br>Build slips, track tipsters, and bet. Not financial advice — not a bookmaker.
     </div>
   `;
@@ -966,7 +965,7 @@ async function renderOdds(el) {
     <div class="pagehead">
       <div class="eyebrow">Odds comparison</div>
       <h1>Bookmaker price board</h1>
-      <div class="desc">Captured bookmaker prices with de-vigged probabilities and market overround.</div>
+      <div class="desc">Bookmaker prices with fair chances and bookie cut.</div>
       <div class="actions" style="margin-top:12px">
         <button class="btn btn-sm primary" id="oddsSync">Sync odds</button>
       </div>
@@ -986,7 +985,7 @@ async function renderOdds(el) {
     <div class="tablewrap">
       <table class="table">
         <thead><tr>
-          <th>Fixture</th><th>League</th><th>Market</th><th>Outcome</th><th>Bookmaker</th><th>Price</th><th>Fair prob</th><th>Overround</th><th>Captured</th>
+          <th>Fixture</th><th>League</th><th>Market</th><th>Outcome</th><th>Bookie</th><th>Odds</th><th>Fair chance %</th><th>Bookie cut %</th><th>Time</th>
         </tr></thead>
         <tbody id="oddsTable">
           ${board.length === 0 ? '<tr><td colspan="9" class="empty">No odds stored yet. Sync odds data first.</td></tr>' : board.flatMap(ev => {
@@ -1070,18 +1069,20 @@ async function renderAccumulators(el) {
     const sr = results[sp] || {};
     html += `
       <div class="panel">
-        <div class="panelhead"><div><strong>${sp.charAt(0).toUpperCase() + sp.slice(1)}</strong><div class="sub">Accumulator targets per sport</div></div></div>
+        <div class="panelhead"><div><strong>${sp.charAt(0).toUpperCase() + sp.slice(1)}</strong><div class="sub">Accumulator slips per sport</div></div></div>
         <div class="accgrid">
     `;
     for (const t of tiers) {
       const r = sr[t.target];
       if (r && r.status === 'qualified') {
+        const profitPer1k = ((r.actual_odds - 1) * 1000).toFixed(0);
         html += `
           <div class="acctier">
             <div class="tier">${t.label}</div>
             <div class="odds">${fmtOdds(r.actual_odds)}</div>
-            <div class="prob">${fmtPct(r.naive_joint_probability)} joint prob · ${r.legs.length} legs</div>
+            <div class="prob">Win ${fmtPct(r.naive_joint_probability)} · ${r.legs.length} legs</div>
             <div class="acc-legs">${r.legs.map(l => esc(l.selection) + ' @ ' + fmtOdds(l.odds)).join(' · ')}</div>
+            <div class="risk">1K TZS → TZS ${profitPer1k}</div>
           </div>
         `;
       } else {
@@ -1089,7 +1090,7 @@ async function renderAccumulators(el) {
           <div class="acctier">
             <div class="tier">${t.label}</div>
             <div class="odds">—</div>
-            <div class="prob">No qualifying combination</div>
+            <div class="prob">No slip found</div>
             <div class="risk">${r && r.reason ? esc(r.reason).slice(0, 60) : 'Engine found no valid slip'}</div>
           </div>
         `;
@@ -1151,7 +1152,7 @@ async function renderTipsters(el) {
     <div class="tablewrap">
       <table class="table">
         <thead><tr>
-          <th>Source</th><th>Sport</th><th>Market</th><th>Picks</th><th>W</th><th>L</th><th>Hit rate</th><th>ROI</th><th>Odds avail</th>
+          <th>Source</th><th>Sport</th><th>Market</th><th>Picks</th><th>W</th><th>L</th><th>Win %</th><th>Profit %</th><th>Odds %</th>
         </tr></thead>
         <tbody id="tipsterTable">
           ${perfs.length === 0 ? '<tr><td colspan="9" class="empty">No tipster data stored yet. Tipster picks are tracked from stored tipster_picks records.</td></tr>' : perfs.map(p => `
@@ -1173,7 +1174,7 @@ async function renderTipsters(el) {
     <div class="notice">
       <strong>How it works:</strong> Tipster performance is computed from stored picks only. A source is not ranked until picks are
       timestamped before kickoff, odds are captured, and a meaningful settled sample exists. Publisher claims are not treated as
-      independently verified. Hit rate uses Wilson 95% confidence interval; ROI uses flat-stakes calculation.
+      independently verified. Win % uses Wilson 95% confidence interval; Profit % uses flat-stakes calculation.
     </div>
   `;
 
