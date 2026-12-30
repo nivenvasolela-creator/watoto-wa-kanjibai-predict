@@ -1,1394 +1,199 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080A0B">
-<title>WATOTO WA KANJIBAI PREDICT</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WATOTO WA KANJIBAI PREDICT — Sports Intelligence</title>
 <style>
-  :root{
-    --bg:#080A0B;
-    --sidebar:#0C0F12;
-    --surface:#111619;
-    --elevated:#181E22;
-    --border:#252D32;
-    --border-hover:#3A454F;
-    --accent:#B7F532;
-    --accent-hover:#A3E028;
-    --text:#F4F6F8;
-    --text-secondary:#8C969F;
-    --text-dim:#5A646E;
-    --positive:#32D583;
-    --warning:#F5B942;
-    --negative:#F97066;
-    --radius:12px;
-    --radius-sm:8px;
-    --shadow:0 10px 30px rgba(0,0,0,.45);
-    --shadow-sm:0 4px 12px rgba(0,0,0,.3);
-    --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-
-  *{box-sizing:border-box}
-  html,body{
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
-    font-family:var(--font);
-    font-size:14px;
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-    min-height:100vh;
-  }
-
-  button,input,select,textarea{
-    font:inherit;
-    color:inherit;
-    background:none;
-    border:none;
-    outline:none;
-    appearance:none;
-    border-radius:0;
-  }
-  button{cursor:pointer}
-  a{color:inherit;text-decoration:none}
-  .tnum{font-variant-numeric:tabular-nums}
-  .hidden{display:none!important}
-
-  .app{
-    display:grid;
-    grid-template-columns: 272px 1fr;
-    grid-template-rows: 64px 1fr;
-    grid-template-areas:
-      "sidebar topbar"
-      "sidebar main";
-    height:100vh;
-    max-height:100vh;
-    overflow:hidden;
-  }
-
-  .sidebar{
-    grid-area:sidebar;
-    background:var(--sidebar);
-    border-right:1px solid var(--border);
-    display:flex;
-    flex-direction:column;
-    z-index:20;
-    transition:width .18s ease;
-  }
-  .sidebar.collapsed{width:72px}
-  .brand{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:18px 16px;
-    border-bottom:1px solid var(--border);
-  }
-  .mark{
-    width:34px;height:34px;flex:0 0 34px;
-    border-radius:var(--radius-sm);
-    background:linear-gradient(135deg,var(--accent),#7fd41a);
-    display:grid;place-items:center;
-    color:#041205;font-weight:900;font-size:17px;
-    box-shadow:0 0 14px rgba(183,245,50,.25);
-  }
-  .brandtxt{display:flex;flex-direction:column;min-width:0}
-  .brandtxt strong{
-    font-size:13px;font-weight:800;letter-spacing:.3px;line-height:1.15;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .brandtxt small{
-    font-size:8px;color:var(--text-secondary);font-weight:700;
-    letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;
-  }
-  .sidebar.collapsed .brandtxt{display:none}
-  .sidebar.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
-
-  .navlabel{
-    font-size:9px;color:var(--text-dim);font-weight:800;
-    letter-spacing:1.5px;text-transform:uppercase;
-    padding:20px 16px 8px;white-space:nowrap;
-  }
-  .sidebar.collapsed .navlabel{padding-left:8px}
-  .nav{
-    display:flex;flex-direction:column;gap:2px;padding:0 4px;
-  }
-  .navitem{
-    display:flex;align-items:center;gap:12px;
-    padding:10px 14px;border-radius:var(--radius-sm);
-    color:var(--text-secondary);font-size:12.5px;font-weight:600;
-    cursor:pointer;transition:.18s ease;white-space:nowrap;
-    border:1px solid transparent;
-  }
-  .navitem:hover{
-    background:var(--elevated);color:var(--text);border-color:var(--border);
-  }
-  .navitem.active{
-    background:rgba(183,245,50,.08);color:var(--accent);
-    border-color:rgba(183,245,50,.25);box-shadow:inset 0 0 0 1px rgba(183,245,50,.15);
-  }
-  .navitem .ic{width:20px;flex:0 0 20px;text-align:center;font-size:14px}
-  .navitem .label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sidebar.collapsed .navitem .label{display:none}
-  .sidebar.collapsed .navitem{justify-content:center;padding:10px 8px}
-
-  .sidebottom{
-    margin-top:auto;padding:16px;border-top:1px solid var(--border);
-    font-size:10px;color:var(--text-dim);
-  }
-  .sidebottom .line{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-  .sidebottom .dot{
-    width:6px;height:6px;border-radius:50%;background:var(--positive);
-    box-shadow:0 0 10px rgba(50,213,131,.35)
-  }
-
-  .topbar{
-    grid-area:topbar;
-    background:rgba(12,15,18,.85);
-    border-bottom:1px solid var(--border);
-    display:flex;align-items:center;justify-content:space-between;
-    padding:0 20px;height:64px;z-index:15;
-    backdrop-filter:blur(16px);
-  }
-  .topleft{display:flex;align-items:center;gap:16px}
-  .collapse{
-    width:36px;height:36px;display:grid;place-items:center;
-    border:1px solid var(--border);background:var(--surface);
-    border-radius:var(--radius-sm);color:var(--text);font-size:16px;
-    transition:.18s ease
-  }
-  .collapse:hover{border-color:var(--border-hover);background:var(--elevated)}
-  .search{
-    flex:1;max-width:360px;display:flex;align-items:center;
-    border:1px solid var(--border);background:var(--surface);
-    border-radius:var(--radius-sm);padding:0 12px;transition:.18s ease
-  }
-  .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px rgba(183,245,50,.1)}
-  .search svg{width:16px;height:16px;color:var(--text-dim);margin-right:10px}
-  .search input{
-    flex:1;background:transparent;border:none;color:var(--text);
-    font-size:12.5px;padding:8px 0;width:100%
-  }
-  .search input::placeholder{color:var(--text-dim)}
-  .topright{display:flex;align-items:center;gap:14px}
-  .pill{
-    display:inline-flex;align-items:center;gap:7px;
-    font-size:11px;font-weight:700;letter-spacing:.4px;
-    border:1px solid var(--border);background:var(--surface);
-    border-radius:999px;padding:6px 11px;color:var(--text-secondary)
-  }
-  .pill.live{color:var(--positive);border-color:rgba(50,213,131,.25);background:rgba(50,213,131,.06)}
-  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--positive)}
-
-  .main{
-    grid-area:main;
-    background:var(--bg);
-    overflow-y:auto;
-    padding:24px;
-  }
-  .content{max-width:1400px;margin:0 auto}
-
-  .mobile-shell{
-    display:none;
-    flex-direction:column;
-    min-height:100vh;
-  }
-  .mheader{
-    height:56px;display:flex;align-items:center;justify-content:space-between;
-    padding:0 16px;background:rgba(12,15,18,.85);
-    border-bottom:1px solid var(--border);z-index:15;backdrop-filter:blur(16px);
-  }
-  .mbrand{display:flex;align-items:center;gap:10px}
-  .mbrand .mark{width:30px;height:30px;font-size:15px}
-  .mbrandtxt strong{font-size:13px;font-weight:800;letter-spacing:.3px}
-  .mbrandtxt small{font-size:7.5px;color:var(--text-secondary);letter-spacing:1.4px;text-transform:uppercase}
-  .mmenu{
-    width:34px;height:34px;display:grid;place-items:center;
-    border:1px solid var(--border);background:var(--surface);
-    border-radius:var(--radius-sm);color:var(--text);font-size:15px
-  }
-  .mcontent{flex:1;overflow-y:auto;padding:16px;padding-bottom:86px}
-  .bottom-nav{
-    position:fixed;bottom:0;left:0;right:0;height:70px;
-    background:rgba(12,15,18,.9);
-    border-top:1px solid var(--border);display:flex;z-index:30;
-    backdrop-filter:blur(16px);padding-bottom:max(12px,env(safe-area-inset-bottom));
-  }
-  .bottom-nav a{
-    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:4px;color:var(--text-dim);font-size:10.5px;font-weight:700;
-    text-decoration:none;transition:.18s ease
-  }
-  .bottom-nav a.active{color:var(--accent)}
-  .bottom-nav a .ic{font-size:20px;line-height:1}
-  .bottom-nav a.active .ic{font-size:22px}
-
-  .pagehead{margin-bottom:24px}
-  .eyebrow{
-    display:flex;align-items:center;gap:8px;
-    font-size:10px;font-weight:800;letter-spacing:2px;
-    color:var(--accent);text-transform:uppercase;margin-bottom:8px
-  }
-  .eyebrow::before{
-    content:"";width:16px;height:2px;background:var(--accent);
-    border-radius:1px;display:inline-block;margin-right:8px
-  }
-  h1{font-size:22px;font-weight:800;letter-spacing:-.4px;margin:0 0 6px;line-height:1.2}
-  .desc{font-size:13px;color:var(--text-secondary);max-width:720px;margin-bottom:16px}
-
-  .actions{display:flex;gap:10px;flex-wrap:wrap}
-  .btn{
-    border:1px solid var(--border);background:var(--surface);
-    color:var(--text);padding:10px 16px;border-radius:var(--radius-sm);
-    font-size:12.5px;font-weight:700;letter-spacing:.3px;
-    display:inline-flex;align-items:center;gap:8px;
-    transition:.18s ease;white-space:nowrap
-  }
-  .btn:hover{background:var(--elevated);border-color:var(--border-hover)}
-  .btn.primary{
-    background:var(--accent);color:#041205;border-color:transparent
-  }
-  .btn.primary:hover{background:var(--accent-hover)}
-  .btn.secondary{background:transparent;border-color:transparent;color:var(--text-secondary)}
-  .btn.secondary:hover{color:var(--text);background:var(--elevated)}
-  .btn:disabled{opacity:.55;cursor:wait}
-  .btn.sm{padding:7px 12px;font-size:11px}
-  .btn .spin{width:12px;height:12px;border:2px solid rgba(4,18,5,.3);
-    border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  .panel{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    padding:20px;
-    box-shadow:var(--shadow-sm);
-    margin-bottom:18px;
-  }
-  .panelhead{
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
-    margin-bottom:16px;flex-wrap:wrap
-  }
-  .panelhead strong{font-size:14px;font-weight:800;letter-spacing:.2px}
-  .sub{font-size:12px;color:var(--text-secondary);margin-top:3px}
-
-  .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
-  .metric{
-    background:var(--elevated);border:1px solid var(--border);
-    border-radius:var(--radius);padding:16px;display:flex;
-    align-items:center;gap:14px;transition:.18s ease
-  }
-  .metric:hover{border-color:var(--border-hover)}
-  .metric .num{font-size:24px;font-weight:800;letter-spacing:-1px;color:var(--text)}
-  .metric .num.accent{color:var(--accent)}
-  .metric .txt{font-size:11px;color:var(--text-secondary);font-weight:600;letter-spacing:.2px}
-  .metric .dot{width:7px;height:7px;border-radius:50%;background:var(--positive);flex:0 0 7px}
-
-  .matchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-  .card{
-    background:var(--elevated);border:1px solid var(--border);
-    border-radius:var(--radius);padding:16px;transition:.18s ease
-  }
-  .card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
-  .card.live{border-color:var(--positive)}
-  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
-  .sport{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text-secondary);padding:2px 7px;border:1px solid var(--border);border-radius:6px}
-  .time{font-size:11px;color:var(--text-dim);font-weight:600}
-  .league{font-size:10px;color:var(--accent);font-weight:700;letter-spacing:.4px;margin-bottom:8px;display:block}
-  .teams{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .team{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .team b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .team .sc{font-size:11px;color:var(--text-dim);font-variant-numeric:tabular-nums}
-  .team.right{text-align:right}
-  .vs{font-size:11px;color:var(--text-dim);font-weight:700;flex:0 0 14px}
-  .oddsrow{display:flex;gap:8px;margin-top:10px}
-  .odd{
-    flex:1;border:1px solid var(--border);background:var(--surface);
-    border-radius:var(--radius-sm);padding:8px 10px;text-align:center
-  }
-  .odd .lbl{font-size:9px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
-  .odd .pr{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);margin-top:2px}
-  .odd.best{border-color:var(--positive);color:var(--positive)}
-  .odd.best .pr{color:var(--positive)}
-  .status{
-    display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;
-    letter-spacing:.5px;padding:3px 9px;border-radius:999px
-  }
-  .status.live{color:var(--positive);background:rgba(50,213,131,.1);border:1px solid rgba(50,213,131,.2)}
-  .status.final{color:var(--text-secondary);background:rgba(140,150,159,.1);border:1px solid rgba(140,150,159,.2)}
-  .status.open{color:var(--warning);background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.2)}
-  .status.sched{color:var(--text-secondary);background:rgba(140,150,159,.1);border:1px solid rgba(140,150,159,.2)}
-  .badge{
-    font-size:9px;font-weight:800;padding:2px 8px;border-radius:6px;
-    border:1px solid var(--border);background:var(--surface);color:var(--text-secondary)
-  }
-  .badge.accent{color:var(--accent);border-color:rgba(183,245,50,.25)}
-
-  .featured{background:linear-gradient(135deg,rgba(24,30,34,.9),rgba(17,22,25,.95));border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
-  .featured .tag{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:block}
-  .featured h3{font-size:18px;font-weight:800;margin:0 0 12px;letter-spacing:-.3px}
-  .featured .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  .featured .item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
-  .featured .item .lbl{font-size:9px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
-  .featured .item .val{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
-  .featured .item .val.pos{color:var(--positive)}.featured .item .val.neg{color:var(--negative)}
-
-  .accgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  .acctier{
-    background:var(--elevated);border:1px solid var(--border);
-    border-radius:var(--radius);padding:16px;text-align:center
-  }
-  .acctier .tier{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1px;text-transform:uppercase}
-  .acctier .odds{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);margin:8px 0 4px}
-  .acctier .prob{font-size:11px;color:var(--text-secondary);font-weight:600}
-  .acctier .risk{font-size:9px;color:var(--text-dim);margin-top:4px}
-  .acc-legs{margin-top:12px;font-size:11px;color:var(--text-secondary)}
-  .acc-leg{padding:6px 0;border-bottom:1px solid var(--border)}
-  .acc-leg:last-child{border-bottom:none}
-
-  .tablewrap{overflow:auto;margin-top:10px}
-  .table{width:100%;border-collapse:collapse;min-width:700px;font-size:12px}
-  .table th{
-    text-align:left;color:var(--text-dim);font-size:10px;font-weight:800;
-    letter-spacing:1px;padding:10px 12px;border-bottom:1px solid var(--border);
-    text-transform:uppercase;background:var(--surface)
-  }
-  .table td{padding:12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text-secondary);vertical-align:middle}
-  .table tr:hover td{background:rgba(255,255,255,.03)}
-  .table b{color:var(--text);font-weight:800}
-
-  .empty{padding:40px 20px;text-align:center;color:var(--text-secondary);font-size:13px}
-  .notice{
-    margin-top:16px;padding:14px 16px;border:1px solid rgba(183,245,50,.15);
-    background:rgba(183,245,50,.05);border-radius:var(--radius-sm);
-    color:#d8e8a8;font-size:11px;line-height:1.6
-  }
-  .notice.warn{border-color:rgba(245,185,66,.15);background:rgba(245,185,66,.05);color:#f0d9a8}
-  .notice.bad{border-color:rgba(249,112,102,.15);background:rgba(249,112,102,.05);color:#f0b5af}
-
-  .toast{
-    position:fixed;right:20px;bottom:20px;z-index:50;
-    background:var(--surface);border:1px solid var(--border);
-    border-radius:var(--radius-sm);padding:12px 16px;color:var(--text);
-    font-size:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;
-    max-width:340px;animation:slideup .3s ease
-  }
-  @keyframes slideup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-  .toast.ok{color:var(--positive);border-color:rgba(50,213,131,.3)}
-  .toast.bad{color:var(--negative);border-color:rgba(249,112,102,.3)}
-
-  .mcard{
-    background:var(--elevated);border:1px solid var(--border);
-    border-radius:var(--radius);padding:16px;margin-bottom:12px
-  }
-  .mcard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
-  .mleague{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.4px}
-  .mtime{font-size:11px;color:var(--text-dim)}
-  .mteams{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-  .mteam{flex:1;min-width:0}
-  .mteam b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mteam.right{text-align:right}
-  .mvsc{font-size:10px;color:var(--text-dim);font-weight:800}
-  .mpick{display:flex;gap:8px;margin-top:8px}
-  .mpick .odd{flex:1}
-  .mfooter{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10px;color:var(--text-dim)}
-
-  @media(min-width:900px){
-    .app{display:grid}
-    .mobile-shell{display:none}
-  }
-  @media(max-width:899px){
-    .app{display:none}
-    .mobile-shell{display:flex}
-    .metrics{grid-template-columns:1fr}
-    .featured .grid{grid-template-columns:1fr}
-    .accgrid{grid-template-columns:1fr}
-    .matchgrid{grid-template-columns:1fr}
-  }
+:root{--bg:#090d14;--panel:#101722;--panel2:#151f2d;--line:#243143;--muted:#8997aa;--text:#edf3fb;--green:#48d597;--blue:#65a8ff;--amber:#f5bd62;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#1a2b42 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer}.app{display:grid;grid-template-columns:238px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:24px 16px;background:#0b111a;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:10px;padding:0 9px 28px;font-weight:800;letter-spacing:1.5px}.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#46d69a,#3c8df4);display:grid;place-items:center;color:#06111b;font-weight:900}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;font-weight:600}.navlabel{color:#617187;font-size:10px;font-weight:800;letter-spacing:1.4px;padding:15px 10px 7px}.nav button{display:flex;width:100%;gap:11px;align-items:center;background:none;border:0;color:#aab7c8;text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0}.nav button.active,.nav button:hover{background:#172333;color:white}.nav button.active{box-shadow:inset 2px 0 var(--green)}.sidefoot{position:absolute;bottom:20px;left:20px;right:20px;color:#728196;font-size:11px}.main{min-width:0;padding:27px clamp(18px,3vw,44px) 60px;max-width:1600px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:1.8px}.h1{font-size:28px;font-weight:750;letter-spacing:-.8px;margin:4px 0}.sub{color:var(--muted);font-size:13px}.topright{display:flex;align-items:center;gap:10px}.datepill,.status{border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:#aebacd;font-size:11px;background:#0f1722}.live{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block;margin-right:7px}.gridstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.stat,.card{background:linear-gradient(145deg,#121c29,#0f1721);border:1px solid var(--line);border-radius:13px}.stat{padding:15px 17px}.statlabel{color:var(--muted);font-size:11px}.statval{font-size:24px;font-weight:750;margin:5px 0 1px}.statnote{font-size:10px;color:#738399}.green{color:var(--green)}.amber{color:var(--amber)}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:27px 0 12px}.sectionhead h2{font-size:17px;margin:0}.sectionhead p{color:var(--muted);font-size:11px;margin:3px 0 0}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#101925;color:#a8b5c7;border-radius:8px;padding:8px 13px;font-size:12px}.tab.active{background:#18352d;border-color:#286b51;color:#76e7b5}.tiergrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.tier{padding:14px;border:1px solid var(--line);background:#111a25;border-radius:12px;text-align:left;color:var(--text);min-width:0}.tier.active{border-color:var(--green);background:linear-gradient(145deg,#17372e,#111a25);box-shadow:0 0 0 1px #245b46}.tier .odds{font-size:23px;font-weight:800;letter-spacing:-.5px}.tier .tiername{font-size:11px;color:#aab7c8}.tier .hint{font-size:10px;color:#728196;margin-top:8px}.tier.active .hint{color:#8ce6bd}.contentgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:14px;margin-top:16px}.card{padding:17px}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.cardhead strong{font-size:13px}.tag{font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:var(--green);background:#173328;border:1px solid #245a45;padding:4px 7px;border-radius:5px}.pick{border:1px solid #243346;background:#111b28;border-radius:10px;padding:13px;margin:9px 0}.picktop{display:flex;justify-content:space-between;gap:10px;align-items:center}.league{font-size:10px;color:#8292a7}.match{font-weight:650;font-size:13px;margin:4px 0}.market{font-size:11px;color:#aab8ca}.pickbottom{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid #223044}.book{font-size:10px;color:#8292a7}.price{font-weight:800;color:var(--green);font-size:15px}.confidence{font-size:10px;color:#a9b7c9}.empty{padding:20px;text-align:center;color:var(--muted);font-size:12px}.sliptotal{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:13px;margin-top:12px}.sliptotal b{font-size:23px}.smallbtn{border:1px solid #2b4159;background:#172638;color:#d9e8f8;padding:7px 10px;border-radius:7px;font-size:10px}.notice{background:#171d27;border:1px solid #343b48;border-radius:9px;padding:11px;color:#a9b6c7;font-size:10px;margin-top:13px}.notice b{color:var(--amber)}.bookrow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202d3d;padding:11px 0;font-size:11px}.bookrow:last-child{border:0}.bookrow span:last-child{font-weight:700;color:#dce8f6}.performance{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.perf{background:#111b27;border-radius:9px;padding:11px}.perf b{display:block;font-size:17px}.perf span{font-size:10px;color:var(--muted)}.weeknote{font-size:11px;color:#aab8ca;margin-top:8px}.footnote{color:#66768c;font-size:10px;margin-top:24px;border-top:1px solid var(--line);padding-top:15px}.mobilebar{display:none}
+@media(max-width:1000px){.tiergrid{grid-template-columns:repeat(3,1fr)}.contentgrid{grid-template-columns:1fr}.gridstats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.app{display:block}.sidebar{display:none}.main{padding:20px 14px 75px}.top{align-items:flex-start}.h1{font-size:23px}.topright{display:none}.tiergrid{grid-template-columns:repeat(2,1fr)}.tier:last-child{grid-column:span 2}.gridstats{gap:8px}.stat{padding:11px}.statval{font-size:20px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0c131e;border-top:1px solid var(--line);justify-content:space-around;padding:9px 2px;z-index:3}.mobilebar button{background:none;border:0;color:#9aa9bc;font-size:10px}.mobilebar button.active{color:var(--green)}}
 </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="mark">W</div>
-        <div class="brandtxt">
-          <strong>WATOTO WA KANJIBAI</strong>
-          <small>PREDICT</small>
-        </div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">W</div><div>WATOTO WA KANJIBAI<small>PREDICT</small></div></div>
+  <div class="navlabel">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">◫ &nbsp; Dashboard</button>
+    <button data-page="football">⚽ &nbsp; Football</button>
+    <button data-page="basketball">🏀 &nbsp; Basketball</button>
+    <button data-page="tennis">🎾 &nbsp; Tennis</button>
+  </nav>
+  <div class="navlabel">INTELLIGENCE</div>
+  <nav class="nav">
+    <button data-page="comparison">⇄ &nbsp; Odds comparison</button>
+    <button data-page="performance">▥ &nbsp; Performance</button>
+    <button data-page="tipsters">◉ &nbsp; Tipster intelligence</button>
+    <button data-page="methodology">◎ &nbsp; Model methodology</button>
+  </nav>
+  <div class="sidefoot">WATOTO WA KANJIBAI PREDICT<br><span style="color:#4bd59a">●</span> Live feed · No login required</div>
+</aside>
+<main class="main">
+  <header class="top">
+    <div><div class="eyebrow">WATOTO WA KANJIBAI PREDICT · EAST AFRICA</div><div class="h1" id="pageTitle">Daily intelligence</div><div class="sub" id="pageSub">Real fixtures, live odds and EV-based picks. Straight to the dashboard, no login required.</div></div>
+    <div class="topright"><div class="datepill" id="today"></div><div class="status"><span class="live"></span>LIVE FEED</div></div>
+  </header>
+  <section class="gridstats">
+    <div class="stat"><div class="statlabel">SPORTS COVERED</div><div class="statval" id="statSports">03</div><div class="statnote">Football · Basketball · Tennis</div></div>
+    <div class="stat"><div class="statlabel">UPCOMING FIXTURES</div><div class="statval" id="statFixtures">—</div><div class="statnote">Across all sports</div></div>
+    <div class="stat"><div class="statlabel">ODDS SNAPSHOTS</div><div class="statval" id="statOdds">—</div><div class="statnote">Bookmaker prices captured</div></div>
+    <div class="stat"><div class="statlabel">LIVE MODEL ACCURACY</div><div class="statval amber" id="statAccuracy">N/A</div><div class="statnote">Research only — not certified</div></div>
+  </section>
+  <div class="sectionhead"><div><h2>Prediction workspace</h2><p>Select a sport and odds tier to inspect the generated slip.</p></div><div class="tabs" id="sportTabs"><button class="tab active" data-sport="football">⚽ Football</button><button class="tab" data-sport="basketball">🏀 Basketball</button><button class="tab" data-sport="tennis">🎾 Tennis</button></div></div>
+  <div class="tiergrid" id="tiers"></div>
+  <div class="contentgrid">
+    <section class="card">
+      <div class="cardhead"><strong id="slipHeading">1.50x · Conservative tier</strong><span class="tag">LIVE SLIP</span></div>
+      <div id="picks"></div>
+      <div class="sliptotal"><div><div class="league">COMBINED DECIMAL ODDS</div><b id="totalOdds">1.50x</b></div><button class="smallbtn" id="copySlip">Copy slip summary</button></div>
+      <div class="notice"><b>Prototype notice:</b> Slips are built from live ESPN fixtures and real ESPN/DraftKings prices. Not live bookmaker odds from Tanzania bookmakers. Not certified betting advice.</div>
+    </section>
+    <aside class="card">
+      <div class="cardhead"><strong>Bookmaker price check</strong><span class="tag">LIVE PRICES</span></div>
+      <div class="bookrow"><span>SportyBet</span><span id="sporty">Not connected</span></div>
+      <div class="bookrow"><span>betPawa</span><span id="pawa">Not connected</span></div>
+      <div class="bookrow"><span>bet365</span><span id="bet365">Not connected</span></div>
+      <div class="sectionhead" style="margin:20px 0 10px"><div><h2 style="font-size:13px">Risk & probability</h2><p>Break-even threshold for selected odds</p></div></div>
+      <div class="performance">
+        <div class="perf"><b id="breakeven">66.7%</b><span>Break-even rate</span></div>
+        <div class="perf"><b id="legs">2</b><span>Slip legs</span></div>
+        <div class="perf"><b id="period">Daily</b><span>Fixture window</span></div>
       </div>
-      <div class="navlabel">INTELLIGENCE</div>
-      <nav class="nav">
-        <div class="navitem active" data-view="overview"><span class="ic">📊</span><span class="label">Overview</span></div>
-        <div class="navitem" data-view="match-centre"><span class="ic">🏟</span><span class="label">Match Centre</span></div>
-        <div class="navitem" data-view="sport-football"><span class="ic">⚽</span><span class="label">Football</span></div>
-        <div class="navitem" data-view="sport-basketball"><span class="ic">🏀</span><span class="label">Basketball</span></div>
-        <div class="navitem" data-view="sport-tennis"><span class="ic">🎾</span><span class="label">Tennis</span></div>
-      </nav>
-      <div class="navlabel">PREDICTIONS</div>
-      <nav class="nav">
-        <div class="navitem" data-view="predictions"><span class="ic">🎯</span><span class="label">Predictions</span></div>
-        <div class="navitem" data-view="accumulators"><span class="ic">🎫</span><span class="label">Accumulator Builder</span></div>
-        <div class="navitem" data-view="tipsters"><span class="ic">📈</span><span class="label">Tipster Intel</span></div>
-        <div class="navitem" data-view="odds"><span class="ic">💹</span><span class="label">Odds Comparison</span></div>
-      </nav>
-      <div class="navlabel">SYSTEM</div>
-      <nav class="nav">
-        <div class="navitem" data-view="connectors"><span class="ic">🔌</span><span class="label">Data Connectors</span></div>
-        <div class="navitem" data-view="settings"><span class="ic">⚙</span><span class="label">Settings</span></div>
-      </nav>
-      <div class="sidebottom">
-        <div class="line"><span class="dot"></span><span id="feedStatus">LIVE FEED</span></div>
-        <div style="font-size:9px;color:var(--text-dim)">LOCAL · NO LOGIN</div>
-      </div>
+      <div class="weeknote" id="windowNote">Daily slips use fixtures scheduled within the selected day.</div>
+      <div class="notice">A target odds tier is not a safety rating. Higher combined odds generally mean a lower probability of the entire slip winning.</div>
     </aside>
-
-    <div class="main">
-      <header class="topbar">
-        <div class="topleft">
-          <button class="collapse" id="btnCollapse" title="Collapse sidebar">◀</button>
-          <div class="search">
-            <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <input id="searchInput" placeholder="Search matches, teams, leagues…">
-          </div>
-        </div>
-        <div class="topright">
-          <span class="pill live" id="feedPill"><span class="dot"></span>LIVE FEED</span>
-          <span class="pill" id="syncStatus">Last sync: —</span>
-          <button class="btn btn-sm primary" id="btnRefresh">↻ Refresh</button>
-        </div>
-      </header>
-
-      <div class="content" id="content"></div>
+  </div>
+  <div class="sectionhead"><div><h2>Prediction integrity</h2><p>What the production system records before claiming performance.</p></div></div>
+  <div class="card">
+    <div class="performance">
+      <div class="perf"><b id="settledPicks">0</b><span>Verified settled picks</span></div>
+      <div class="perf"><b id="outOfSampleROI">—</b><span>Out-of-sample ROI</span></div>
+      <div class="perf"><b id="calibration">—</b><span>Probability calibration</span></div>
     </div>
+    <div class="weeknote">No historical record is fabricated. Every real prediction will need a timestamp, model version, bookmaker price, estimated probability and final result.</div>
   </div>
 
-  <div class="mobile-shell">
-    <header class="mheader">
-      <button class="mmenu" id="btnMMenu">☰</button>
-      <div class="mbrand">
-        <div class="mark">W</div>
-        <div class="mbrandtxt"><strong>WATOTO WA KANJIBAI</strong><small>PREDICT</small></div>
-      </div>
-      <button class="btn btn-sm primary" id="btnMRefresh">↻</button>
-    </header>
+  <div class="sectionhead"><div><h2>Tipster Intelligence</h2><p>Independent tracking of public prediction channels against settled results.</p></div><span class="tag">LIVE AUDIT</span></div>
+  <section class="card" id="tipster-intelligence">
+    <div class="cardhead">
+      <div><strong style="font-size:16px">The Full 90</strong><div class="league" style="margin-top:4px">YouTube · @thefull90 · Football predictions & accumulators</div></div>
+      <button class="smallbtn" onclick="window.open('https://www.youtube.com/@thefull90','_blank','noopener')">Open channel ↗</button>
+    </div>
+    <div class="performance" id="tipster-perf">
+      <div class="perf"><b id="tipsterLegs">0</b><span>Leg results in sample</span></div>
+      <div class="perf"><b id="tipsterHitRate">0%</b><span>Sample leg hit rate</span></div>
+      <div class="perf"><b id="tipsterOdds">0x</b><span>Recalculated combined odds</span></div>
+    </div>
+    <div class="notice" id="tipsterNotice"><b>Audit qualification:</b> Tipster picks are tracked from stored records. A source is ranked only after timestamped pre-kickoff picks, captured odds and settled outcomes exist.</div>
+    <div class="sectionhead" style="margin:19px 0 8px"><div><h2 style="font-size:13px">Sample audit · English BTTS accumulator</h2><p>Fixtures played 26 December 2026</p></div><span class="tag">RESULTS CHECKED</span></div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:11px;min-width:500px">
+        <thead><tr style="color:#8b9bb0;text-align:left;border-bottom:1px solid var(--line)"><th style="padding:9px 6px">Fixture</th><th style="padding:9px 6px">Market</th><th style="padding:9px 6px">Result</th><th style="padding:9px 6px">Audit</th></tr></thead>
+        <tbody id="tipster-table">
+        </tbody>
+      </table>
+    </div>
+    <div class="sectionhead" style="margin:19px 0 8px"><div><h2 style="font-size:13px">Odds arithmetic check</h2><p>Multiplication of the five prices quoted in the post</p></div></div>
+    <div class="bookrow"><span>Quoted leg prices</span><span>1.61 × 1.80 × 1.50 × 1.66 × 1.66</span></div>
+    <div class="bookrow"><span>Recalculated combined odds</span><span class="green">11.98x</span></div>
+    <div class="bookrow"><span>Combined odds stated in post</span><span class="amber">12.11x</span></div>
+    <div class="notice">The difference may reflect price movement, rounding or a reporting error. The tracker should preserve the displayed price, bookmaker and capture time instead of silently changing the record.</div>
+    <div class="sectionhead" style="margin:19px 0 8px"><div><h2 style="font-size:13px">What production tracking will measure</h2><p>Accumulators and individual picks are scored separately.</p></div></div>
+    <div class="performance">
+      <div class="perf"><b>Win / loss</b><span>Leg-level and slip-level outcomes</span></div>
+      <div class="perf"><b>ROI</b><span>Only when stake and actual odds are recorded</span></div>
+      <div class="perf"><b>CLV</b><span>Price versus market close, when available</span></div>
+    </div>
+    <div class="weeknote">Every record needs source URL, video/post publication time, pick extraction time, kickoff time, fixture, market, selection, quoted odds, bookmaker, result and evidence link. Unclear or edited picks are marked disputed—not counted as wins.</div>
+  </section>
 
-    <div class="mcontent" id="mobileContent"></div>
+  <div id="analyst-watchlist" class="sectionhead"><div><h2>Analyst watchlist</h2><p>Basketball and tennis sources selected for a controlled evaluation period.</p></div><span class="tag">RESEARCH SHORTLIST</span></div>
+  <section class="card">
+    <div class="cardhead"><strong>Basketball</strong><span class="tag">4 SOURCES</span></div>
+    <div class="pick">
+      <div class="picktop"><strong>Doc's Sports</strong><span class="tag">PICK SOURCE</span></div>
+      <div class="market">Verified YouTube channel · NBA daily picks · multiple named handicappers</div>
+      <div class="weeknote">Track each named analyst separately. The publisher lists previous-day selections and results, but its own reported records still need independent timestamp and odds checks.</div>
+      <div class="pickbottom"><span class="book">YouTube · NBA archive</span><a class="smallbtn" href="https://www.youtube.com/@Docs_Sports_Picks" target="_blank" rel="noopener">Open channel ↗</a></div>
+    </div>
+    <div class="pick">
+      <div class="picktop"><strong>Pro basket pioneer</strong><span class="tag">TRACKED PICK SOURCE</span></div>
+      <div class="market">Tipstrr · 568 published basketball tips · displayed last-12-month ROI 8.9%</div>
+      <div class="weeknote">Platform-reported metrics. Its bookmaker splits vary significantly, so ODDSINTEL must capture the price and book for every pick, not just aggregate ROI.</div>
+      <div class="pickbottom"><span class="book">Tipstrr · basketball</span><a class="smallbtn" href="https://tipstrr.com/tipster/pro-basket-pioneer" target="_blank" rel="noopener">View record ↗</a></div>
+    </div>
+    <div class="pick">
+      <div class="picktop"><strong>Thinking Basketball</strong><span class="tag">ANALYSIS ONLY</span></div>
+      <div class="market">Ben Taylor · film study, player impact and basketball statistics</div>
+      <div class="weeknote">Use for tactical context and feature research. Do not count videos or opinions as betting picks.</div>
+      <div class="pickbottom"><span class="book">YouTube · @ThinkingBasketball</span><a class="smallbtn" href="https://www.youtube.com/@ThinkingBasketball" target="_blank" rel="noopener">Open channel ↗</a></div>
+    </div>
+    <div class="pick">
+      <div class="picktop"><strong>VSiN · Drew Dinsick</strong><span class="tag">ANALYSIS ONLY</span></div>
+      <div class="market">Professional betting discussion · rest, fatigue, minutes and closing-line analysis</div>
+      <div class="weeknote">Use for methodology and situational variables. Only a clearly stated, time-stamped wager may enter the pick ledger.</div>
+      <div class="pickbottom"><span class="book">VSiN video</span><a class="smallbtn" href="https://www.youtube.com/watch?v=vk_J1WeZWno" target="_blank" rel="noopener">View analysis ↗</a></div>
+    </div>
+  </section>
+  <section class="card" style="margin-top:12px">
+    <div class="cardhead"><strong>Tennis</strong><span class="tag">4 SOURCES</span></div>
+    <div class="pick">
+      <div class="picktop"><strong>WadsterTips</strong><span class="tag">TRACKED PICK SOURCE</span></div>
+      <div class="market">ATP tennis · profile claims 11% ROI over 733 level-stake bets</div>
+      <div class="weeknote">Tipstrr says its results are checked through bookmaker connections. Treat the 11% figure as a profile claim until ODDSINTEL independently reconciles the full ledger.</div>
+      <div class="pickbottom"><span class="book">Tipstrr · since 2017</span><a class="smallbtn" href="https://tipstrr.com/tipster/wadstertips" target="_blank" rel="noopener">View record ↗</a></div>
+    </div>
+    <div class="pick">
+      <div class="picktop"><strong>Pro Tennis Tipster · Juanma</strong><span class="tag">TRACKED PICK SOURCE</span></div>
+      <div class="market">ATP tennis · surface and player-specific analysis</div>
+      <div class="weeknote">Useful because its monthly ledger exposes losing periods as well as winning ones. The 2026 monthly record includes a -47.9% ROI month in June, so we should evaluate the full history, not cherry-pick winning periods.</div>
+      <div class="pickbottom"><span class="book">Tipstrr · since 2022</span><a class="smallbtn" href="https://tipstrr.com/tipster/pro-tennis-tipster/stats" target="_blank" rel="noopener">View monthly stats ↗</a></div>
+    </div>
+    <div class="pick">
+      <div class="picktop"><strong>Jose Onorato · SportsLine</strong><span class="tag">PRO ANALYST CANDIDATE</span></div>
+      <div class="market">Tennis betting analysis · SportsLine reports 168–106–9 and +107.12 units since 2022</div>
+      <div class="weeknote">Publisher-reported record. Require the complete pick archive, publication timestamps, odds and void rules before ranking this analyst.</div>
+      <div class="pickbottom"><span class="book">SportsLine · tournament analysis</span><a class="smallbtn" href="https://www.sportsline.com/insiders/2026-u-s-open-odds-picks-best-bets-for-mens-draw-from-proven-tennis-expert/" target="_blank" rel="noopener">View analyst coverage ↗</a></div>
+    </div>
+    <div class="pick">
+      <div class="picktop"><strong>The Baseline Atlas</strong><span class="tag">INDEPENDENT MODEL</span></div>
+      <div class="market">ATP and WTA pre-match probability forecasts · public forecast ledger</div>
+      <div class="weeknote">Not a tipster. Its forecasts are locked before matches and graded publicly. Use as an independent probability benchmark, not proof of betting profit.</div>
+      <div class="pickbottom"><span class="book">Independent forecasting</span><a class="smallbtn" href="https://thebaselineatlas.com/about/" target="_blank" rel="noopener">View methodology ↗</a></div>
+    </div>
+  </section>
+  <section class="card" style="margin-top:12px">
+    <div class="cardhead"><strong>Admission rules for analyst rankings</strong><span class="tag">STRICT</span></div>
+    <div class="performance">
+      <div class="perf"><b>100+</b><span>Settled picks before provisional ranking</span></div>
+      <div class="perf"><b>300+</b><span>Preferred sample for stronger assessment</span></div>
+      <div class="perf"><b>90 days</b><span>Minimum observation window for new sources</span></div>
+    </div>
+    <div class="weeknote">These are WATOTO WA KANJIBAI PREDICT evaluation thresholds, not guarantees of statistical certainty. Rankings must also show ROI, odds distribution, market type, CLV, sample size, voids and the date range. Analysts are ranked separately by sport, market and bookmaker where the sample permits.</div>
+  </section>
 
-    <nav class="bottom-nav">
-      <a href="#" class="active" data-view="overview"><span class="ic">🏠</span><span>Home</span></a>
-      <a href="#" data-view="match-centre"><span class="ic">🏟</span><span>Matches</span></a>
-      <a href="#" data-view="predictions"><span class="ic">🎯</span><span>Picks</span></a>
-      <a href="#" data-view="accumulators"><span class="ic">🎫</span><span>Accas</span></a>
-      <a href="#" data-view="tipsters"><span class="ic">📈</span><span>Tipsters</span></a>
-      <a href="#" data-view="connectors"><span class="ic">🔌</span><span>Data</span></a>
-    </nav>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
+  <div class="footnote">WATOTO WA KANJIBAI PREDICT is an independent sports analytics platform. It is not affiliated with SportyBet, betPawa or bet365. No bookmaker connection is active. Data is pulled from ESPN public scoreboard and DraftKings prices via ESPN. Not financial advice — not a bookmaker.</div>
+</main>
 </div>
-
+<div class="mobilebar"><button class="active" data-page="dashboard">Dashboard</button><button data-page="football">Football</button><button data-page="basketball">Basketball</button><button data-page="tennis">Tennis</button></div>
 <script>
-const $ = id => document.getElementById(id);
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-const fmtNum = x => (x != null ? Number(x).toLocaleString(undefined) : '—');
-const fmtOdds = x => (x != null && Number(x) > 1 ? Number(x).toFixed(2) : '—');
-const fmtPct = x => (x != null ? (Number(x) * 100).toFixed(1) + '%' : '—');
-const fmtTime = s => {
-  if (!s) return '—';
-  const d = new Date(s);
-  if (isNaN(d)) return esc(String(s).slice(0, 16));
-  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-};
-const sportIcon = s => s === 'football' ? '⚽' : s === 'basketball' ? '🏀' : s === 'tennis' ? '🎾' : '◈';
-const confColor = c => c === 'HIGH' ? 'var(--positive)' : c === 'MEDIUM' ? 'var(--warning)' : 'var(--negative)';
-const statusTag = s => {
-  const v = String(s ?? 'scheduled').toLowerCase();
-  if (v === 'live' || v === 'in progress') return { cls: 'live', label: 'LIVE' };
-  if (v === 'final' || v === 'completed') return { cls: 'final', label: 'FINAL' };
-  if (v === 'scheduled') return { cls: 'sched', label: 'SCHEDULED' };
-  return { cls: 'open', label: 'OPEN' };
-};
-
-let toastTimer;
-function toast(msg, ok = true) {
-  const el = $('toast');
-  el.innerHTML = '<span style="color:' + (ok ? 'var(--positive)' : 'var(--negative)') + '">' + (ok ? '✓' : '!') + '</span><span>' + esc(msg) + '</span>';
-  el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
-}
-
-function $on(id, type, handler) {
-  const el = $(id);
-  if (el) el.addEventListener(type, handler);
-}
-function $set(id, prop, val) {
-  const el = $(id);
-  if (el) el[prop] = val;
-}
-
-async function api(path, opts = {}) {
-  const r = await fetch(path, {
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
-    ...opts
-  });
-  let d = {};
-  try { d = await r.json(); } catch {}
-  if (!r.ok) throw new Error(d.detail || d.message || 'Request failed (' + r.status + ')');
-  return d;
-}
-
-function navLabelFor(view) {
-  const map = {
-    overview: 'Overview', 'match-centre': 'Match Centre',
-    'sport-football': 'Football', 'sport-basketball': 'Basketball', 'sport-tennis': 'Tennis',
-    predictions: 'Predictions', accumulators: 'Accumulator Builder', tipsters: 'Tipster Intelligence',
-    odds: 'Odds Comparison', connectors: 'Data Connectors', settings: 'Settings'
-  };
-  return map[view] || view;
-}
-
-let state = { view: 'overview', sport: 'all', tab: 'all', search: '' };
-
-function setActiveNav(view) {
-  document.querySelectorAll('.navitem').forEach(b => {
-    const dv = b.dataset.view;
-    const active = dv === view || (view.startsWith('sport-') && dv === view);
-    b.classList.toggle('active', active);
-  });
-  document.querySelectorAll('.bottom-nav a').forEach(b => {
-    const dv = b.dataset.view;
-    const mv = view === 'match-centre' ? 'match-centre' : view;
-    b.classList.toggle('active', dv === mv);
-  });
-}
-
-const mobileQuery = window.matchMedia('(max-width:899px)');
-
-function getContentEl() {
-  // Both layouts are always in the page and CSS hides one, so pick by screen width.
-  const [shown, hidden] = mobileQuery.matches ? ['mobileContent', 'content'] : ['content', 'mobileContent'];
-  $(hidden).innerHTML = ''; // avoids duplicate ids from the other layout
-  return $(shown);
-}
-
-async function renderOverview(el) {
-  let sum = {}, picks = { picks: [], count: 0 };
-  try {
-    const [s, p] = await Promise.all([
-      api('/api/dashboard/summary'),
-      api('/api/predictions/generate?min_ev=0.02&limit=10')
-    ]);
-    sum = s; picks = p;
-  } catch (e) {
-    toast('Unable to load dashboard data', false);
-  }
-
-  const c = sum.counts || {};
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">WATOTO WA KANJIBAI PREDICT · EAST AFRICA</div>
-      <h1>Sports Intelligence Desk</h1>
-      <div class="desc">Real fixtures, results and bookmaker prices from ESPN and OddsRelay — straight to the dashboard, no login required.</div>
-      <div class="actions">
-        <button class="btn btn-sm primary" id="heroBuild">Build picks now</button>
-        <button class="btn btn-sm" id="heroSync">Sync live data</button>
-      </div>
-    </div>
-
-    <div class="metrics">
-      <div class="metric">
-        <div class="num accent">${fmtNum(c.events)}</div>
-        <div class="txt">Total fixtures stored</div>
-      </div>
-      <div class="metric">
-        <div class="num">${fmtNum(c.upcoming)}</div>
-        <div class="txt">Upcoming fixtures</div>
-      </div>
-      <div class="metric">
-        <div class="num">${fmtNum(c.results)}</div>
-        <div class="txt">Settled results</div>
-      </div>
-      <div class="metric">
-        <div class="num accent">${fmtNum(c.quotes)}</div>
-        <div class="txt">Odds snapshots</div>
-      </div>
-    </div>
-  `;
-
-  const topPick = (picks.picks && picks.picks[0]) || null;
-  if (topPick) {
-    const kelly = ((topPick.expected_value ?? 0) / (topPick.decimal_odds - 1) * 100).toFixed(1);
-    const sportLabel = topPick.sport ? topPick.sport.charAt(0).toUpperCase() + topPick.sport.slice(1) : '';
-    html += `
-      <div class="featured">
-        <span class="tag">Featured analysis · ${esc(sportLabel)}</span>
-        <h3>${esc(topPick.home)} vs ${esc(topPick.away)}</h3>
-        <div class="grid">
-          <div class="item">
-            <div class="lbl">Our chance %</div>
-            <div class="val pos">${fmtPct(topPick.model_probability)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Bookie chance %</div>
-            <div class="val">${fmtPct(topPick.market_probability)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Edge %</div>
-            <div class="val pos">${fmtPct(topPick.edge)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Profit per 1K</div>
-            <div class="val pos">TZS ${((topPick.expected_value ?? 0) * 1000).toFixed(0)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Best odds</div>
-            <div class="val">${fmtOdds(topPick.decimal_odds)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Fair odds</div>
-            <div class="val">${topPick.fair_odds ? topPick.fair_odds.toFixed(2) : '—'}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Books</div>
-            <div class="val">${fmtNum(topPick.book_count)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">Conf</div>
-            <div class="val" style="color:${confColor(topPick.confidence)}">${topPick.confidence}</div>
-          </div>
-        </div>
-        <div style="margin-top:12px;font-size:11px;color:var(--text-dim)">
-          Profit per 1K TZS = profit if you stake 1,000 shillings · Data: ${fmtTime(topPick.captured_at)}
-        </div>
-      </div>
-    `;
-  } else {
-    html += `
-      <div class="notice">
-        <strong>No value picks yet.</strong> Build picks from live data to see model-identified value opportunities.
-        <br>Not yet evaluated — sync fixtures and odds first.
-      </div>
-    `;
-  }
-
-  html += `
-    <div class="pagehead" style="margin-top:26px">
-      <div class="eyebrow">Match centre</div>
-      <h2>Latest fixtures &amp; results</h2>
-      <div class="desc">Real provider-sourced schedules and settled outcomes.</div>
-    </div>
-    <div class="matchgrid" id="overviewMatches">
-      <div class="empty">Loading fixtures…</div>
-    </div>
-  `;
-
-  el.innerHTML = html;
-
-  try {
-    const evRes = await api('/api/events?limit=8');
-    const events = evRes.events || [];
-    var wrap = $('overviewMatches');
-    if (wrap) {
-      if (events.length === 0) {
-        wrap.innerHTML = '<div class="empty">No fixtures stored yet. Sync live data from Data Connectors.</div>';
-      } else {
-        wrap.innerHTML = events.map(ev => {
-          const st = statusTag(ev.status);
-          return `
-            <div class="card ${st.cls === 'live' ? 'live' : st.cls === 'final' ? 'final' : ''}">
-              <div class="card-head">
-                <span class="sport">${sportIcon(ev.sport)} ${esc(ev.sport)}</span>
-                <span class="status ${st.cls}">${st.label}</span>
-              </div>
-              <span class="league">${esc(ev.competition || ev.sport)}</span>
-              <div class="teams">
-                <div class="team"><b>${esc(ev.home)}</b><span class="sc">${ev.home_score != null ? ev.home_score : '—'}</span></div>
-                <span class="vs">vs</span>
-                <div class="team right"><b>${esc(ev.away)}</b><span class="sc">${ev.away_score != null ? ev.away_score : '—'}</span></div>
-              </div>
-              <div class="oddsrow">
-                <div class="odd"><div class="lbl">Starts</div><div class="pr">${fmtTime(ev.commence_time)}</div></div>
-                <div class="odd"><div class="lbl">Source</div><div class="pr">${esc(ev.source || 'ESPN')}</div></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-  } catch (e) {
-    var wrap2 = $('overviewMatches');
-    if (wrap2) wrap2.innerHTML = '<div class="empty">Unable to load fixtures.</div>';
-  }
-
-  $on('heroBuild', 'click', async () => {
-    try {
-      const r = await api('/api/predictions/generate?min_ev=0.02&limit=60', { method: 'POST' });
-      toast('Picks built: ' + (r.computed ?? 0) + ' value picks');
-      renderOverview(el);
-    } catch (e) { toast(e.message, false); }
-  });
-  $on('heroSync', 'click', async () => {
-    $set('heroSync', 'textContent', 'Syncing…');
-    try {
-      await api('/api/connectors/espn/sync?sport=football&days_back=1&days_ahead=1', { method: 'POST' });
-      toast('Live data synced');
-      renderOverview(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('heroSync', 'textContent', 'Sync live data'); }
-  });
-}
-
-async function renderMatchCentre(el) {
-  const sport = state.sport;
-  let url = '/api/events?limit=250';
-  if (sport !== 'all') url += '&sport=' + sport;
-  if (state.tab === 'final') url += '&status=final';
-  else if (state.tab === 'open') url += '&status=upcoming';
-  else if (state.tab === 'live') url += '&status=live';
-
-  let data;
-  try {
-    data = await api(url);
-  } catch (e) {
-    toast(e.message, false);
-    data = { events: [] };
-  }
-
-  let events = data.events || [];
-  if (state.search) {
-    const s = state.search.toLowerCase();
-    events = events.filter(e => (e.home + ' ' + e.away + ' ' + (e.competition || '')).toLowerCase().includes(s));
-  }
-
-  const stLabel = state.tab === 'settled' ? 'Settled' : state.tab === 'open' ? 'Upcoming' : state.tab === 'live' ? 'Live' : 'All';
-  const sportLabel = sport === 'all' ? 'All sports' : sport.charAt(0).toUpperCase() + sport.slice(1);
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">Match centre</div>
-      <h1>${sportLabel} — ${stLabel}</h1>
-      <div class="desc">${events.length} real events in local database.</div>
-      <div class="actions" style="margin-top:12px">
-        <input id="mcSearch" type="search" placeholder="Search teams or league…" style="padding:9px 12px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);color:var(--text);font-size:12.5px;max-width:260px">
-        <button class="btn btn-sm primary" id="mcBuild">Build picks</button>
-        <button class="btn btn-sm" id="mcSync">Sync fixtures</button>
-      </div>
-    </div>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="stab ${state.tab === 'all' ? 'active' : ''}" data-tab="all">All</button>
-      <button class="stab ${state.tab === 'open' ? 'active' : ''}" data-tab="open">Upcoming</button>
-      <button class="stab ${state.tab === 'live' ? 'active' : ''}" data-tab="live">Live</button>
-      <button class="stab ${state.tab === 'settled' ? 'active' : ''}" data-tab="settled">Settled</button>
-      <button class="stab ${sport === 'all' ? 'active' : ''}" data-sport="all">All sports</button>
-      <button class="stab ${sport === 'football' ? 'active' : ''}" data-sport="football">⚽ Football</button>
-      <button class="stab ${sport === 'basketball' ? 'active' : ''}" data-sport="basketball">🏀 Basketball</button>
-      <button class="stab ${sport === 'tennis' ? 'active' : ''}" data-sport="tennis">🎾 Tennis</button>
-    </div>
-
-    <div class="matchgrid" id="mcGrid">
-      ${events.length === 0 ? '<div class="empty">No events match this filter.</div>' : events.map(ev => {
-        const st = statusTag(ev.status);
-        const live = st.cls === 'live';
-        return `
-          <div class="card ${live ? 'live' : st.cls === 'final' ? 'final' : ''}">
-            <div class="card-head">
-              <span class="sport">${sportIcon(ev.sport)}</span>
-              <span class="status ${st.cls}">${st.label}</span>
-            </div>
-            <span class="league">${esc(ev.competition || ev.sport)}</span>
-            <div class="teams">
-              <div class="team"><b>${esc(ev.home)}</b><span class="sc">${ev.home_score != null ? ev.home_score : '—'}</span></div>
-              <span class="vs">vs</span>
-              <div class="team right"><b>${esc(ev.away)}</b><span class="sc">${ev.away_score != null ? ev.away_score : '—'}</span></div>
-            </div>
-            <div class="oddsrow">
-              <div class="odd"><div class="lbl">Starts</div><div class="pr">${fmtTime(ev.commence_time)}</div></div>
-              <div class="odd"><div class="lbl">Source</div><div class="pr">${esc(ev.source || 'ESPN')}</div></div>
-            </div>
-            <div style="margin-top:8px;font-size:11px;color:var(--text-dim)">Updated ${fmtTime(ev.updated_at)}</div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-
-  el.innerHTML = html;
-
-  $on('mcSearch', 'input', (e) => {
-    state.search = e.target.value;
-    renderMatchCentre(el);
-  });
-  document.querySelectorAll('[data-tab]').forEach(b => {
-    b.onclick = () => { state.tab = b.dataset.tab; renderMatchCentre(el); };
-  });
-  document.querySelectorAll('[data-sport]').forEach(b => {
-    b.onclick = () => { state.sport = b.dataset.sport; state.tab = 'all'; renderMatchCentre(el); };
-  });
-  $on('mcBuild', 'click', async () => {
-    try {
-      const r = await api('/api/predictions/generate?min_ev=0.02&limit=60', { method: 'POST' });
-      toast('Picks built: ' + (r.computed ?? 0) + ' value picks');
-    } catch (e) { toast(e.message, false); }
-  });
-  $on('mcSync', 'click', async () => {
-    $set('mcSync', 'textContent', 'Syncing…');
-    try {
-      await api('/api/connectors/espn/sync?sport=' + (sport === 'all' ? 'football' : sport) + '&days_back=1&days_ahead=1', { method: 'POST' });
-      toast('Fixtures synced');
-      renderMatchCentre(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('mcSync', 'textContent', 'Sync fixtures'); }
-  });
-}
-
-async function renderPredictions(el) {
-  const sport = state.sport;
-  let url = '/api/predictions/generate?min_ev=0.02&limit=60';
-  if (sport !== 'all') url += '&sport=' + sport;
-
-  let data;
-  try {
-    data = await api(url);
-  } catch (e) {
-    toast(e.message, false);
-    data = { picks: [], count: 0 };
-  }
-
-  const picks = data.picks || [];
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">Predictions</div>
-      <h1>EV picks board</h1>
-      <div class="desc">Best price picks — build and bet.</div>
-      <div class="actions" style="margin-top:12px">
-        <label style="font-size:11px;color:var(--text-secondary);font-weight:700;letter-spacing:.3px">Min profit</label>
-        <select id="predMinEV" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);color:var(--text);font-size:12px">
-          <option value="0.02">2% profit</option>
-          <option value="0.05">5% profit</option>
-          <option value="0.10">10% profit</option>
-        </select>
-        <button class="btn btn-sm primary" id="predBuild">Build picks now</button>
-      </div>
-    </div>
-
-    <div class="metrics">
-      <div class="metric">
-        <div class="num accent">${data.count}</div>
-        <div class="txt">Value picks</div>
-      </div>
-      <div class="metric">
-        <div class="num">${picks.filter(p => (p.expected_value ?? 0) > 0.08).length}</div>
-        <div class="txt">Strong picks</div>
-      </div>
-      <div class="metric">
-        <div class="num">${fmtOdds(picks.reduce((m, p) => Math.max(m, p.decimal_odds ?? 0), 0))}</div>
-        <div class="txt">Best odds</div>
-      </div>
-    </div>
-
-    <div class="tablewrap">
-      <table class="table">
-        <thead><tr>
-          <th>Fixture</th><th>Time</th><th>Market</th><th>Pick</th><th>Odds</th><th>Real odds</th><th>Edge %</th><th>Profit per 1K TZS</th><th>Books</th><th>Conf</th>
-        </tr></thead>
-        <tbody id="predTable">
-          ${picks.length === 0 ? '<tr><td colspan="10" class="empty">No value picks above your profit threshold. Sync live data and build picks.</td></tr>' : picks.map(p => {
-            const stakePer1k = ((p.expected_value ?? 0) * 1000).toFixed(0);
-            return `
-              <tr>
-                <td><b>${esc(p.home)}</b> vs <b>${esc(p.away)}</b><div style="font-size:9px;color:var(--text-dim)">${esc(p.competition || '')}</div></td>
-                <td class="tnum">${fmtTime(p.commence_time)}</td>
-                <td>${esc(p.market || '')}${p.market_line != null ? ' ' + esc(p.market_line) : ''}</td>
-                <td><b style="font-size:12px">${esc(p.selection || p.outcome)}</b></td>
-                <td class="tnum odd best">${fmtOdds(p.decimal_odds)}</td>
-                <td class="tnum">${p.fair_odds ? p.fair_odds.toFixed(2) : '—'}</td>
-                <td class="tnum">${fmtPct(p.edge)}</td>
-                <td class="tnum odd best">TZS ${stakePer1k}</td>
-                <td class="tnum">${fmtNum(p.book_count)}</td>
-                <td><span class="badge accent" style="color:${confColor(p.confidence)}">${p.confidence}</span></td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>
-    <div class="notice">
-      <strong>How to read it:</strong> Odds = bookmaker price. Real odds = fair price without bookie cut. Edge % = how much better our price is. Profit per 1K TZS = what you win per 1,000 shillings staked if you win.
-      <br>Build slips, track tipsters, and bet. Not financial advice — not a bookmaker.
-    </div>
-  `;
-
-  el.innerHTML = html;
-
-  $on('predMinEV', 'change', (e) => {
-    state.minEV = e.target.value;
-    renderPredictions(el);
-  });
-  $on('predBuild', 'click', async () => {
-    $set('predBuild', 'textContent', 'Building…');
-    try {
-      const r = await api('/api/predictions/generate?min_ev=' + ($('predMinEV').value || 0.02) + '&limit=60', { method: 'POST' });
-      toast('Picks built: ' + (r.computed ?? 0) + ' value picks');
-      renderPredictions(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('predBuild', 'textContent', 'Build picks now'); }
-  });
-}
-
-async function renderOdds(el) {
-  const sport = state.sport;
-  let url = '/api/odds-board?limit=80';
-  if (sport !== 'all') url += '&sport=' + sport;
-
-  let data;
-  try {
-    data = await api(url);
-  } catch (e) {
-    toast(e.message, false);
-    data = { board: [], count: 0 };
-  }
-
-  const board = data.board || [];
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">Odds comparison</div>
-      <h1>Bookmaker price board</h1>
-      <div class="desc">Bookmaker prices with fair chances and bookie cut.</div>
-      <div class="actions" style="margin-top:12px">
-        <button class="btn btn-sm primary" id="oddsSync">Sync odds</button>
-      </div>
-    </div>
-
-    <div class="metrics">
-      <div class="metric">
-        <div class="num accent">${data.count}</div>
-        <div class="txt">Priced fixtures</div>
-      </div>
-      <div class="metric">
-        <div class="num">${fmtNum(board.reduce((s, e) => s + (e.markets ? Object.values(e.markets).flat().length : 0), 0))}</div>
-        <div class="txt">Price quotes</div>
-      </div>
-    </div>
-
-    <div class="tablewrap">
-      <table class="table">
-        <thead><tr>
-          <th>Fixture</th><th>League</th><th>Market</th><th>Outcome</th><th>Bookie</th><th>Odds</th><th>Fair chance %</th><th>Bookie cut %</th><th>Time</th>
-        </tr></thead>
-        <tbody id="oddsTable">
-          ${board.length === 0 ? '<tr><td colspan="9" class="empty">No odds stored yet. Sync odds data first.</td></tr>' : board.flatMap(ev => {
-            const markets = Object.values(ev.markets || {});
-            return markets.map(m => {
-              const overround = ev.overround != null ? fmtPct(ev.overround) : '—';
-              return m.map(q => `
-                <tr>
-                  <td><b>${esc(ev.home)}</b> vs <b>${esc(ev.away)}</b></td>
-                  <td style="font-size:11px;color:var(--text-dim)">${esc(ev.competition || '')}</td>
-                  <td>${esc(q.market || '')}${q.market_line != null ? ' ' + q.market_line : ''}</td>
-                  <td><b>${esc(q.outcome)}</b></td>
-                  <td>${esc(q.bookmaker || '—')}</td>
-                  <td class="tnum odd best">${fmtOdds(q.decimal_odds)}</td>
-                  <td class="tnum">${q.devig_probability != null ? fmtPct(q.devig_probability) : '—'}</td>
-                  <td class="tnum">${overround}</td>
-                  <td style="font-size:10px;color:var(--text-dim)">${fmtTime(q.captured_at)}</td>
-                </tr>
-              `);
-            });
-          }).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-
-  el.innerHTML = html;
-
-  $on('oddsSync', 'click', async () => {
-    $set('oddsSync', 'textContent', 'Syncing…');
-    try {
-      await api('/api/connectors/oddsrelay/odds/sync?region=tz&markets=h2h&include_links=true', { method: 'POST' });
-      toast('Odds synced');
-      renderOdds(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('oddsSync', 'textContent', 'Sync odds'); }
-  });
-}
-
-async function renderAccumulators(el) {
-  const sport = state.sport;
-  let url = '/api/accumulators/board';
-  if (sport !== 'all') url += '?sport=' + sport;
-
-  let data;
-  try {
-    data = await api(url);
-  } catch (e) {
-    toast(e.message, false);
-    data = { results: {} };
-  }
-
-  const results = data.results || {};
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">Accumulator builder</div>
-      <h1>Target odds slip builder</h1>
-      <div class="desc">Per-sport accumulator targets. Daily: 1.5x, 2.5x, 5x · Weekly: 10x, 20x, 100x (Mon–Sun).</div>
-      <div class="actions" style="margin-top:12px">
-        <button class="btn btn-sm primary" id="accBuild">Build slips now</button>
-      </div>
-    </div>
-
-    <div class="notice">
-      <strong>Accumulator slips built for all targets per sport.</strong> The engine builds slips for 1.5x, 2.5x, 5x (daily) and 10x, 20x, 100x (weekly). Press "Build slips now" to generate fresh slips from live odds.
-    </div>
-  `;
-
-  const sports = sport !== 'all' ? [sport] : ['football', 'basketball', 'tennis'];
-  const tiers = [
-    { target: '1.5x', period: 'Daily', label: 'Daily 1.5x' },
-    { target: '2.5x', period: 'Daily', label: 'Daily 2.5x' },
-    { target: '5x', period: 'Daily', label: 'Daily 5x' },
-    { target: '10x', period: 'Weekly', label: 'Weekly 10x' },
-    { target: '20x', period: 'Weekly', label: 'Weekly 20x' },
-    { target: '100x', period: 'Weekly', label: 'Weekly 100x' },
-  ];
-
-  for (const sp of sports) {
-    const sr = results[sp] || {};
-    html += `
-      <div class="panel">
-        <div class="panelhead"><div><strong>${sp.charAt(0).toUpperCase() + sp.slice(1)}</strong><div class="sub">Accumulator slips per sport</div></div></div>
-        <div class="accgrid">
-    `;
-    for (const t of tiers) {
-      const r = sr[t.target];
-      if (r && r.status === 'qualified') {
-        const profitPer1k = ((r.actual_odds - 1) * 1000).toFixed(0);
-        html += `
-          <div class="acctier">
-            <div class="tier">${t.label}</div>
-            <div class="odds">${fmtOdds(r.actual_odds)}</div>
-            <div class="prob">Win ${fmtPct(r.naive_joint_probability)} · ${r.legs.length} legs</div>
-            <div class="acc-legs">${r.legs.map(l => esc(l.selection) + ' @ ' + fmtOdds(l.odds)).join(' · ')}</div>
-            <div class="risk">1K TZS → TZS ${profitPer1k}</div>
-          </div>
-        `;
-      } else {
-        html += `
-          <div class="acctier">
-            <div class="tier">${t.label}</div>
-            <div class="odds">—</div>
-            <div class="prob">No slip found</div>
-            <div class="risk">${r && r.reason ? esc(r.reason).slice(0, 60) : 'Engine found no valid slip'}</div>
-          </div>
-        `;
-      }
-    }
-    html += `</div></div>`;
-  }
-
-  el.innerHTML = html;
-
-  $on('accBuild', 'click', async () => {
-    $set('accBuild', 'textContent', 'Building slips…');
-    try {
-      await api('/api/predictions/generate?min_ev=0.02&limit=60', { method: 'POST' });
-      toast('Picks rebuilt — accumulator slips updated');
-      renderAccumulators(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('accBuild', 'textContent', 'Build slips now'); }
-  });
-}
-
-async function renderTipsters(el) {
-  const sport = state.sport;
-  let url = '/api/tipsters';
-  if (sport !== 'all') url += '?sport=' + sport;
-
-  let data;
-  try {
-    data = await api(url);
-  } catch (e) {
-    toast(e.message, false);
-    data = { performances: [] };
-  }
-
-  const perfs = data.performances || [];
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">Tipster intelligence</div>
-      <h1>Analyst benchmarking</h1>
-      <div class="desc">Track external tipsters including The Full 90 (YouTube) against the engine on identical fixtures and markets.</div>
-    </div>
-
-    <div class="metrics">
-      <div class="metric">
-        <div class="num accent">${perfs.length}</div>
-        <div class="txt">Source/market benchmarks</div>
-      </div>
-      <div class="metric">
-        <div class="num">${perfs.reduce((s, p) => s + p.settled_picks, 0)}</div>
-        <div class="txt">Settled picks tracked</div>
-      </div>
-      <div class="metric">
-        <div class="num">${perfs.filter(p => p.hit_rate > 0.55).length}</div>
-        <div class="txt">Above 55% hit rate</div>
-      </div>
-    </div>
-
-    <div class="tablewrap">
-      <table class="table">
-        <thead><tr>
-          <th>Source</th><th>Sport</th><th>Market</th><th>Picks</th><th>W</th><th>L</th><th>Win %</th><th>Profit %</th><th>Odds %</th>
-        </tr></thead>
-        <tbody id="tipsterTable">
-          ${perfs.length === 0 ? '<tr><td colspan="9" class="empty">No tipster data stored yet. Tipster picks are tracked from stored tipster_picks records.</td></tr>' : perfs.map(p => `
-            <tr>
-              <td><b>${esc(p.source_name)}</b></td>
-              <td>${esc(p.sport)}</td>
-              <td>${esc(p.market)}${p.market_line != null ? ' ' + p.market_line : ''}</td>
-              <td class="tnum">${fmtNum(p.settled_picks)}</td>
-              <td class="tnum" style="color:var(--positive)">${fmtNum(p.wins)}</td>
-              <td class="tnum" style="color:var(--negative)">${fmtNum(p.losses)}</td>
-              <td class="tnum">${fmtPct(p.hit_rate)}</td>
-              <td class="tnum ${p.roi != null && p.roi > 0 ? 'positive' : 'negative'}">${p.roi != null ? fmtPct(p.roi) : '—'}</td>
-              <td class="tnum">${fmtPct(p.odds_available_pct)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-    <div class="notice">
-      <strong>How it works:</strong> Tipster performance is computed from stored picks only. A source is not ranked until picks are
-      timestamped before kickoff, odds are captured, and a meaningful settled sample exists. Publisher claims are not treated as
-      independently verified. Win % uses Wilson 95% confidence interval; Profit % uses flat-stakes calculation.
-    </div>
-  `;
-
-  el.innerHTML = html;
-}
-
-async function renderConnectors(el) {
-  let data;
-  try {
-    data = await api('/api/connectors/status');
-  } catch (e) {
-    toast(e.message, false);
-    data = { connectors: [] };
-  }
-
-  const conns = data.connectors || [];
-
-  let html = `
-    <div class="pagehead">
-      <div class="eyebrow">Data connectors</div>
-      <h1>Provider connections</h1>
-      <div class="desc">Server-side API integrations. Credentials are stored in .env and never exposed to the browser.</div>
-    </div>
-
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
-      <button class="btn btn-sm primary" id="connSyncAll">Sync all sports</button>
-      <button class="btn btn-sm" id="connSyncTennis">Import tennis results</button>
-    </div>
-
-    <div class="panel">
-      <div class="panelhead"><div><strong>Live providers</strong><div class="sub">Real data pipelines</div></div></div>
-      ${conns.map(c => `
-        <div style="padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <div>
-            <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px">${esc(c.name)} ${c.live ? '<span style="font-size:10px;color:var(--positive)">● LIVE</span>' : ''}</div>
-            <div style="font-size:11px;color:var(--text-secondary);margin-top:3px">${esc(c.purpose)}${c.scope ? ' · ' + esc(c.scope) : ''}</div>
-            <a href="${esc(c.docs)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:10.5px;font-weight:700;margin-top:4px;display:inline-block">Documentation ↗</a>
-          </div>
-          <div style="text-align:right">
-            <div style="font-size:10px;font-weight:800;color:${c.configured ? 'var(--positive)' : 'var(--warning)'}">${c.configured ? '● KEY CONFIGURED' : '○ KEY NOT SET'}</div>
-          </div>
-        </div>
-      `).join('')}
-      <div class="notice">
-        Never paste secret keys into this chat or frontend code. Place them in the local .env file, then restart the app.
-        <br>ESPN feed requires no key. OddsRelay requires ODDSRELAY_KEY. API-Sports and Tennis DB require their own keys.
-      </div>
-    </div>
-
-    <div class="panel" style="margin-top:16px">
-      <div class="panelhead"><div><strong>Sync controls</strong><div class="sub">Pull real fixtures, results and prices</div></div></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
-        <button class="btn btn-sm" data-sport="football">⚽ Sync football</button>
-        <button class="btn btn-sm" data-sport="basketball">🏀 Sync basketball</button>
-        <button class="btn btn-sm" data-sport="tennis">🎾 Sync tennis</button>
-        <button class="btn btn-sm primary" id="connOddsRelay">🇹🇿 Sync Tanzania odds</button>
-      </div>
-      <div style="margin-top:10px;font-size:11px;color:var(--text-dim)">Each sync stores real events and inserts new price snapshots only when odds move.</div>
-    </div>
-
-    <div class="panel" style="margin-top:16px">
-      <div class="panelhead"><div><strong>Sync activity</strong><div class="sub">Recent provider pulls</div></div></div>
-      <div id="syncActivity" style="font-size:11px;color:var(--text-secondary)">Loading…</div>
-    </div>
-  `;
-
-  el.innerHTML = html;
-
-  document.querySelectorAll('[data-sport]').forEach(b => {
-    b.onclick = async () => {
-      const s = b.dataset.sport;
-      $set(b, 'textContent', 'Syncing…');
-      try {
-        const d = await api('/api/connectors/espn/sync?sport=' + s + '&days_back=2&days_ahead=1', { method: 'POST' });
-        toast(s + ': ' + d.events + ' events, ' + d.quotes + ' new prices');
-        renderConnectors(el);
-      } catch (e) { toast(e.message, false); }
-      finally { $set(b, 'textContent', '⚽ Sync football'.replace('football', s)); }
-    };
-  });
-  $on('connSyncAll', 'click', async () => {
-    $set('connSyncAll', 'textContent', 'Syncing…');
-    try {
-      for (const s of ['football', 'basketball', 'tennis']) {
-        await api('/api/connectors/espn/sync?sport=' + s + '&days_back=1&days_ahead=1', { method: 'POST' });
-      }
-      toast('All sports synced');
-      renderConnectors(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('connSyncAll', 'textContent', 'Sync all sports'); }
-  });
-  $on('connOddsRelay', 'click', async () => {
-    $set('connOddsRelay', 'textContent', 'Syncing…');
-    try {
-      const d = await api('/api/connectors/oddsrelay/odds/sync?region=tz&markets=h2h&include_links=true', { method: 'POST' });
-      toast('OddsRelay: ' + d.events + ' events, ' + d.quotes + ' prices');
-      renderConnectors(el);
-    } catch (e) { toast(e.message, false); }
-    finally { $set('connOddsRelay', 'textContent', '🇹🇿 Sync Tanzania odds'); }
-  });
-
-  try {
-    const sum = await api('/api/dashboard/summary');
-    const runs = (sum.counts && sum.counts.sync_runs) || [];
-    const sa = $('syncActivity');
-    if (runs.length === 0) {
-      sa.innerHTML = '<div style="color:var(--text-dim)">No sync runs logged yet.</div>';
-    } else {
-      sa.innerHTML = runs.map(r => `
-          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03)">
-            <span>${esc(r.provider)} · ${esc(r.sport || 'all')}</span>
-            <span style="font-variant-numeric:tabular-nums">${r.status === 'success' ? '●' : '○'} ${esc(r.status)} · ${fmtTime(r.finished_at)}</span>
-          </div>
-        `).join('');
-    }
-  } catch {}
-}
-
-async function renderSettings(el) {
-  el.innerHTML = `
-    <div class="pagehead">
-      <div class="eyebrow">Settings</div>
-      <h1>Application settings</h1>
-      <div class="desc">Local instance configuration. No accounts, no passwords, no admin layer.</div>
-    </div>
-    <div class="panel">
-      <div class="panelhead"><div><strong>Instance</strong></div></div>
-      <div style="padding:12px 0;border-bottom:1px solid var(--border)">
-        <div style="font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.5px">App name</div>
-        <div style="font-size:13px;color:var(--text)">WATOTO WA KANJIBAI PREDICT v0.6.0</div>
-      </div>
-      <div style="padding:12px 0">
-        <div style="font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Database</div>
-        <div style="font-size:13px;color:var(--text);font-variant-numeric:tabular-nums">Local SQLite (data/oddsintel.db)</div>
-      </div>
-      <div style="padding:12px 0">
-        <div style="font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Access</div>
-        <div style="font-size:13px;color:var(--positive);font-weight:700">Direct access · No login required</div>
-      </div>
-    </div>
-  `;
-}
-
-async function render() {
-  var el = getContentEl();
-  if (!el) {
-    console.error('render: no content element found');
-    return;
-  }
-  try {
-    el.innerHTML = '<div class="empty">Loading workspace…</div>';
-    if (state.view === 'overview') await renderOverview(el);
-    else if (state.view === 'match-centre') await renderMatchCentre(el);
-    else if (state.view === 'predictions') await renderPredictions(el);
-    else if (state.view === 'odds') await renderOdds(el);
-    else if (state.view === 'accumulators') await renderAccumulators(el);
-    else if (state.view === 'tipsters') await renderTipsters(el);
-    else if (state.view === 'connectors') await renderConnectors(el);
-    else if (state.view === 'settings') await renderSettings(el);
-    else await renderOverview(el);
-  } catch (e) {
-    if (el && el.innerHTML !== undefined) {
-      el.innerHTML = '<div class="panel"><b>Unable to load view</b><div class="desc">' + esc(e.message) + '</div></div>';
-    }
-    setActiveNav(state.view);
-    return;
-  }
-  setActiveNav(state.view);
-}
-
-function init() {
-  const btnCollapse = $('btnCollapse');
-  const sidebar = $('sidebar');
-  if (btnCollapse && sidebar) {
-    btnCollapse.onclick = () => sidebar.classList.toggle('collapsed');
-  }
-
-  $on('btnRefresh', 'click', async () => {
-    try {
-      await api('/api/predictions/generate?min_ev=0.02&limit=60', { method: 'POST' });
-      toast('Live data refreshed');
-      render();
-    } catch (e) { toast(e.message, false); }
-  });
-  $on('btnMRefresh', 'click', async () => {
-    try {
-      await api('/api/predictions/generate?min_ev=0.02&limit=60', { method: 'POST' });
-      toast('Live data refreshed');
-      render();
-    } catch (e) { toast(e.message, false); }
-  });
-
-  document.querySelectorAll('.navitem').forEach(b => {
-    b.onclick = () => { state.view = b.dataset.view; render(); };
-  });
-
-  document.querySelectorAll('.bottom-nav a').forEach(b => {
-    b.onclick = (e) => {
-      e.preventDefault();
-      state.view = b.dataset.view;
-      render();
-    };
-  });
-
-  setInterval(() => {
-    if (document.visibilityState === 'visible') render();
-  }, 45000);
-
-  mobileQuery.addEventListener('change', render);
-
-  render();
-}
-
-init();
-</script>
-</body>
-</html>
+const TIERS=[
+ {odds:1.5,name:"Conservative",hint:"Daily · strictest filter",period:"Daily",legs:2},
+ {odds:2.5,name:"Balanced",hint:"Daily · value focused",period:"Daily",legs:2},
+ {odds:5,name:"Aggressive",hint:"Daily · higher variance",period:"Daily",legs:3},
+ {odds:10,name:"Weekly accumulator",hint:"Across the full week",period:"Weekly",legs:4},
+ {odds:20,name:"Weekly accumulator",hint:"Across the full week",period:"Weekly",legs:5}
+];
+let sport="football",tier=0;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtOdds=x=>x!=null&&Number(x)>1?Number(x).toFixed(2):'—';
+const fmtPct=x=>x!=null?(Number(x)*100).toFixed(1)+'%':'—';
+const fmtTime=s=>{if(!s)return '—';const d=new Date(s);if(isNaN(d))return String(s).slice(0,16);return d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})};
+async function api(path,opts={}){const r=await fetch(path,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||d.message||`Request failed (${r.status})`);return d}
+async function render(){const [summary,picksData,accData,tipsterData]=await Promise.all([api('/api/dashboard/summary'),api('/api/predictions/generate?min_ev=0.02&limit=60'+(sport!=='all'?`&sport=${sport}`:'')),api('/api/accumulators/board'+(sport!=='all'?`?sport=${sport}`:'')),api('/api/tipsters'+(sport!=='all'?`?sport=${sport}`:''))]).catch(async()=>{return [{},{picks:[],count:0},{results:{}},{performances:[]}]});const c=summary.counts||{};$('statSports').textContent=c.by_sport?Object.keys(c.by_sport).length:0;$('statFixtures').textContent=c.events??0;$('statOdds').textContent=c.quotes??0;const picks=picksData.picks||[];const accResults=(accData.results||{})[sport]||{};const tiersEls=document.querySelectorAll('[data-tier]');tiersEls.forEach((el,i)=>{const t=TIERS[i];const acc=tierData(t);const oddsNum=t.odds.toFixed(2);const status=acc&&acc.status==='qualified'?'qualified':'empty';el.classList.toggle('active',i===tier);el.innerHTML=`<div class="odds">${oddsNum}x</div><div class="tiername">${t.name}</div><div class="hint">${status==='qualified'?`${fmtPct(acc.naive_joint_probability)} · ${acc.legs.length} legs`:t.hint}</div>`;});tiersEls.forEach(b=>b.onclick=()=>{tier=+b.dataset.tier;render();});const current=tierData(tier);const slipEl=$('picks');if(current.status==='qualified'&&current.legs&&current.legs.length){slipEl.innerHTML=current.legs.map((l,i)=>`<div class="pick"><div class="picktop"><span class="league">${esc(l.competition||'')}</span><span class="confidence">LIVE LEG ${i+1}</span></div><div class="match">${esc(l.home_or_player_a)} vs ${esc(l.away_or_player_b)}</div><div class="market">${esc(l.selection)} — ${esc(l.market)}${l.market_line!=null?' '+l.market_line:''}</div><div class="pickbottom"><span class="book">${esc(l.bookmaker||'Engine')}</span><span class="price">${fmtOdds(l.odds)}</span></div></div>`).join('');$('slipHeading').textContent=`${current.actual_odds.toFixed(2)}x · ${tierName(tier)} tier`;}$('totalOdds').textContent=current.status==='qualified'?`${current.actual_odds.toFixed(2)}x`:`—x`;const breakeven=current.status==='qualified'?(1/current.actual_odds*100).toFixed(1):(1/TIERS[tier].odds*100).toFixed(1);$('breakeven').textContent=breakeven+'%';$('legs').textContent=current.status==='qualified'?current.legs.length:TIERS[tier].legs;$('period').textContent=tier>=3?'Weekly accumulator':'Daily accumulator';$('windowNote').textContent=tier>=3?'Weekly accumulator: eligible fixtures may be selected across the full Monday–Sunday fixture window. The slip remains exposed to every leg losing.':'Daily accumulator: eligible fixtures are selected within the same calendar day.';document.querySelectorAll('[data-sport]').forEach(b=>b.classList.toggle('active',b.dataset.sport===sport));$('sporty').textContent='Not connected';$('pawa').textContent='Not connected';$('bet365').textContent='Not connected';const tp=document.getElementById('tipster-perf');if(tp){const perfs=tipsterData.performances||[];const hits=perfs.reduce((s,p)=>s+p.wins,0);const total=perfs.reduce((s,p)=>s+p.settled_picks,0);document.getElementById('tipsterLegs').textContent=total;document.getElementById('tipsterHitRate').textContent=total?fmtPct(hits/total):'0%';document.getElementById('tipsterOdds').textContent=perfs.length?fmtOdds(perfs.reduce((m,p)=>p.roi!=null&&p.roi>0?Math.max(m,p.roi+1):m,0)):'0x';const tb=document.getElementById('tipster-table');if(tb){tb.innerHTML=perfs.map(p=>`<tr style="border-bottom:1px solid #202d3d"><td style="padding:10px 6px">${esc(p.source_name)}</td><td style="padding:10px 6px">${esc(p.market)}${p.market_line!=null?' '+p.market_line:''}</td><td style="padding:10px 6px">${p.wins}W ${p.losses}L</td><td class="${p.hit_rate>0.5?'green':'red'}">${fmtPct(p.hit_rate)}</td></tr>`).join('');}}}function tierName(i){return TIERS[i].name;}function tierData(t){const r=tierDataCache[t];return r;}let tierDataCache={};function loadAccumulators(){const sport=arguments.length&&arguments[0]!==undefined?arguments[0]:'football';api('/api/accumulators/board'+(sport!=='all'?`?sport=${sport}`:'')).then(d=>{const res=(d.results||{})[sport]||{};TIERS.forEach((t,i)=>{tierDataCache[TIERS[i].odds.toFixed(2)+'x']=res[TIERS[i].odds.toFixed(2)+'x']||{status:'empty'};});render();}).catch(()=>{});}document.querySelectorAll('[data-sport]').forEach(b=>b.onclick=()=>{sport=b.dataset.sport;tier=0;$('pageTitle').textContent=sport==='dashboard'?'Daily intelligence':sport[0].toUpperCase()+sport.slice(1)+' intelligence';$('pageSub').textContent='Real fixtures, live odds and EV-based picks.';render();loadAccumulators(sport);});document.querySelectorAll('[data-page]').forEach(b=>{b.onclick=()=>{let p=b.dataset.page;if(['football','basketball','tennis'].includes(p)){sport=p;tier=0;$('pageTitle').textContent=p[0].toUpperCase()+p.slice(1)+' intelligence';$('pageSub').textContent='Real fixtures, live odds and EV-based picks.';render();loadAccumulators(p);}else{$('pageTitle').textContent=p==='dashboard'?'Daily intelligence':p==='tipsters'?'Tipster intelligence':p[0].toUpperCase()+p.slice(1);$('pageSub').textContent=p==='comparison'?'Bookmaker connection placeholders and price comparison.':p==='performance'?'Verified model performance will appear after predictions settle.':p==='tipsters'?'Independent audit of third-party prediction channels.':'Transparent statistical modelling and validation.';document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));}};});$('copySlip').onclick=()=>{let txt=`WATOTO WA KANJIBAI PREDICT — ${sport} ${TIERS[tier].odds.toFixed(2)}x\n`;const cur=tierData();if(cur.status==='qualified'&&cur.legs){txt+=cur.legs.map(l=>`${l.home_or_player_a} vs ${l.away_or_player_b} | ${l.selection} | ${fmtOdds(l.odds)}`).join('\n');}txt+='\nIllustrative only — not live betting recommendations.';navigator.clipboard?.writeText(txt).then(()=>{$('copySlip').textContent='Copied';setTimeout(()=>$('copySlip').textContent='Copy slip summary',2000)}).catch(()=>$('copySlip').textContent='Copy unavailable');};$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});render();loadAccumulators(sport);</script>
+</body></html>
