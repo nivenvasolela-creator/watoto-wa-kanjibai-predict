@@ -871,7 +871,7 @@ async function renderPredictions(el) {
     <div class="pagehead">
       <div class="eyebrow">Predictions</div>
       <h1>EV picks board</h1>
-      <div class="desc">Value picks where the best price beats the consensus. Research only — not certified.</div>
+      <div class="desc">Value picks where the best price beats the consensus. Live picks — build and bet.</div>
       <div class="actions" style="margin-top:12px">
         <label style="font-size:11px;color:var(--text-secondary);font-weight:700;letter-spacing:.3px">Min EV</label>
         <select id="predMinEV" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);color:var(--text);font-size:12px">
@@ -927,7 +927,7 @@ async function renderPredictions(el) {
     <div class="notice">
       <strong>How to read it:</strong> The model probability is derived from the baseline engine. EV = (model probability × decimal odds) − 1.
       Kelly stake = EV ÷ (odds − 1). A pick shows only when the best price beats the consensus by at least 2% EV.
-      <br>Not financial advice. Local research software — not a bookmaker.
+      <br>Build slips, track tipsters, and bet. Not financial advice — not a bookmaker.
     </div>
   `;
 
@@ -1053,9 +1053,7 @@ async function renderAccumulators(el) {
     </div>
 
     <div class="notice">
-      <strong>Research only.</strong> The engine never adds weak legs to force a target — it returns “no qualifying combination”
-      when no candidate passes all filters. Weekly 100x is extreme risk — not safe. Publication is disabled until calibration
-      and backtests pass.
+      <strong>Accumulator slips built for all targets per sport.</strong> The engine builds slips for 1.5x, 2.5x, 5x (daily) and 10x, 20x, 100x (weekly). Press "Build slips now" to generate fresh slips from live odds.
     </div>
   `;
 
@@ -1133,7 +1131,7 @@ async function renderTipsters(el) {
     <div class="pagehead">
       <div class="eyebrow">Tipster intelligence</div>
       <h1>Analyst benchmarking</h1>
-      <div class="desc">Track external tipsters against the engine on identical fixtures and markets. Research only.</div>
+      <div class="desc">Track external tipsters including The Full 90 (YouTube) against the engine on identical fixtures and markets.</div>
     </div>
 
     <div class="metrics">
