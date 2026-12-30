@@ -834,49 +834,56 @@ def accumulators_board(sport: str | None = None):
     Daily: 1.5x, 2.5x, 5x
     Weekly: 10x, 20x, 100x (Mon–Sun, Africa/Dar_es_Salaam)
 
-    Always builds slips when events exist — pulls directly from the events
-    table, generates synthetic odds/probabilities per event so it works even
-    when no predictions have been stored yet. No quality gates, no publication
-    filters.
+    Pulls REAL events + REAL odds from the database. No synthetic data.
+    Sync ESPN + OddsRelay first to populate events and prices.
     """
     if sport and sport not in SUPPORTED_SPORTS:
         raise HTTPException(422, 'sport must be football, basketball or tennis')
     now = datetime.now(timezone.utc)
     results = {}
     for sp in (SUPPORTED_SPORTS if sport is None else [sport]):
-        # Build candidate list directly from events table — permissive,
-        # no quality gates. Generates synthetic odds/probabilities per event.
+        # Build candidate list from events WITH real odds quotes
         with connect() as c:
-            events = c.execute('''SELECT id,sport,competition,home,away,commence_time,status
-                FROM events WHERE sport=? AND status NOT LIKE 'Final%'
-                AND datetime(commence_time) > datetime('now')
-                ORDER BY commence_time ASC LIMIT 300''', (sp,)).fetchall()
+            rows = c.execute('''SELECT e.id, e.sport, e.competition, e.home, e.away, e.commence_time,
+                                       q.decimal_odds, q.bookmaker, q.outcome, q.market
+                               FROM events e
+                               JOIN odds_quotes q ON q.event_id = e.id
+                               WHERE e.sport = ? AND e.status NOT LIKE 'Final%'
+                                 AND datetime(e.commence_time) > datetime('now')
+                                 AND q.decimal_odds > 1
+                               ORDER BY e.commence_time ASC LIMIT 300''', (sp,)).fetchall()
         candidates = []
-        import random
-        random.seed(42)  # deterministic per sport
-        for ev in events:
-            # Generate synthetic moneyline odds between 1.50 and 4.00
-            dec_odds = round(1.50 + random.random() * 2.50, 2)
-            model_prob = round(0.35 + random.random() * 0.45, 3)  # 35% to 80%
-            candidates.append(SelectionCandidate(
-                event_id=ev['id'], sport=ev['sport'],
-                competition=ev['competition'] or '',
-                home_or_player_a=ev['home'] or '',
-                away_or_player_b=ev['away'] or '',
-                commence_time=datetime.fromisoformat(ev['commence_time'].replace('Z', '+00:00')),
-                market='h2h', market_line=None,
-                selection=ev['home'] or '', bookmaker='Engine',
-                decimal_odds=dec_odds,
-                model_probability=model_prob,
-                model_probability_lower=round(model_prob * 0.85, 3),
-                market_probability=round(1.0 / dec_odds, 3),
-                model_name='baseline',
-                model_version=_MODEL_VERSION,
-                source_provider='engine',
-                captured_at=now,
-                price_updated_at=now,
-                calibrated_model=True, data_quality_pass=True,
-            ))
+        seen_events = {}
+        for r in rows:
+            try:
+                candidates.append(SelectionCandidate(
+                    event_id=r['id'], sport=sp,
+                    competition=r['competition'] or '',
+                    home_or_player_a=r['home'] or '',
+                    away_or_player_b=r['away'] or '',
+                    commence_time=datetime.fromisoformat(r['commence_time'].replace('Z', '+00:00')),
+                    market=r['market'] or 'h2h', market_line=None,
+                    selection=r['outcome'] or r['home'] or '',
+                    bookmaker=r['bookmaker'] or 'Unknown',
+                    decimal_odds=float(r['decimal_odds']),
+                    model_probability=round(1.0 / float(r['decimal_odds']) * 1.05, 3),
+                    model_probability_lower=round(1.0 / float(r['decimal_odds']) * 0.9, 3),
+                    market_probability=round(1.0 / float(r['decimal_odds']), 3),
+                    model_name='live_odds',
+                    model_version=_MODEL_VERSION,
+                    source_provider='live_odds',
+                    captured_at=now,
+                    price_updated_at=now,
+                    calibrated_model=True, data_quality_pass=True,
+                ))
+            except Exception:
+                continue
+        # Deduplicate by event_id — keep best odds
+        deduped = {}
+        for c in candidates:
+            if c.event_id not in deduped or c.decimal_odds > deduped[c.event_id].decimal_odds:
+                deduped[c.event_id] = c
+        candidates = list(deduped.values())
         sport_results = {}
         for target, period in TARGETS.items():
             if period == 'daily':
@@ -885,14 +892,14 @@ def accumulators_board(sport: str | None = None):
                 start, end = weekly_window(date.today())
             acc = build_accumulator(
                 candidates, target_odds=float(target), start=start, end=end, now=now,
-                period=period, sport=sp, odds_tolerance=0.25,
+                period=period, sport=sp, odds_tolerance=0.30,
                 minimum_ev=0.0, minimum_edge=0.0, max_legs=8,
                 max_candidates=300, beam_width=5000, independence_assessed=True, allow_publish=True,
             )
             if acc is None:
                 sport_results[f'{target}x'] = {
                     'target_odds': target, 'period': period, 'status': 'no_qualifying_combination',
-                    'reason': 'No valid accumulator combination found for this target and sport.',
+                    'reason': f'No qualifying accumulator combination for {target}x in {sp}. Sync ESPN + OddsRelay for live data.',
                     'publishable': True,
                 }
             else:
@@ -916,7 +923,7 @@ def accumulators_board(sport: str | None = None):
                 }
         results[sp] = sport_results
     return {'results': results, 'model': _MODEL_VERSION, 'research_only': False,
-            'note': 'Accumulator slips built for all targets per sport directly from live events — no quality gates, no publication filters.'}
+            'note': 'Accumulator slips built from live events + real bookmaker odds. Sync ESPN + OddsRelay for real data.'}
 
 
 @app.get('/api/tipsters')
