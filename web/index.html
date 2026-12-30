@@ -570,14 +570,13 @@ function setActiveNav(view) {
   });
 }
 
+const mobileQuery = window.matchMedia('(max-width:899px)');
+
 function getContentEl() {
-  var el = $('content') || $('mobileContent');
-  if (el) return el;
-  var fallback = document.createElement('div');
-  fallback.id = 'content';
-  fallback.className = 'content';
-  document.body.appendChild(fallback);
-  return fallback;
+  // Both layouts are always in the page and CSS hides one, so pick by screen width.
+  const [shown, hidden] = mobileQuery.matches ? ['mobileContent', 'content'] : ['content', 'mobileContent'];
+  $(hidden).innerHTML = ''; // avoids duplicate ids from the other layout
+  return $(shown);
 }
 
 async function renderOverview(el) {
@@ -1384,6 +1383,8 @@ function init() {
   setInterval(() => {
     if (document.visibilityState === 'visible') render();
   }, 45000);
+
+  mobileQuery.addEventListener('change', render);
 
   render();
 }
