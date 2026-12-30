@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+pytest-of-PC/
+.tmp_test/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+artifacts/
+wwkp_ui*.js
+*.db
+

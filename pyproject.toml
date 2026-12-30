@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watoto-wa-kanjibai-predict"
+version = "0.4.0"
+description = "WATOTO WA KANJIBAI PREDICT multi-sport analytics platform and research engine"
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.110,<1.0", "uvicorn[standard]>=0.27,<1.0", "pydantic>=2.6,<3.0", "python-dotenv>=1.0,<2.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["oddsintel*"]

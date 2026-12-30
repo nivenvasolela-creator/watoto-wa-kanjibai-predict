@@ -1,0 +1,23 @@
+{
+  "football": {
+    "home_xg_for": 1.62,
+    "home_xg_against": 1.08,
+    "away_xg_for": 1.28,
+    "away_xg_against": 1.31,
+    "home_advantage": 1.06,
+    "rho": 0.0
+  },
+  "basketball": {
+    "home": {"offensive_rating": 117.0, "defensive_rating": 112.0, "pace": 99.0},
+    "away": {"offensive_rating": 114.0, "defensive_rating": 116.0, "pace": 98.0},
+    "total_line": 224.5
+  },
+  "tennis": {
+    "player_a_elo": 1850,
+    "player_b_elo": 1780,
+    "surface": "hard",
+    "player_a_surface_delta": 15,
+    "player_b_surface_delta": -5,
+    "best_of": 3
+  }
+}
