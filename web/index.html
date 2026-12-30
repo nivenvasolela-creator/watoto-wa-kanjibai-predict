@@ -571,7 +571,13 @@ function setActiveNav(view) {
 }
 
 function getContentEl() {
-  return $('content') || $('mobileContent');
+  var el = $('content') || $('mobileContent');
+  if (el) return el;
+  var fallback = document.createElement('div');
+  fallback.id = 'content';
+  fallback.className = 'content';
+  document.body.appendChild(fallback);
+  return fallback;
 }
 
 async function renderOverview(el) {
@@ -691,34 +697,37 @@ async function renderOverview(el) {
   try {
     const evRes = await api('/api/events?limit=8');
     const events = evRes.events || [];
-    const wrap = $('overviewMatches');
-    if (events.length === 0) {
-      wrap.innerHTML = '<div class="empty">No fixtures stored yet. Sync live data from Data Connectors.</div>';
-    } else {
-      wrap.innerHTML = events.map(ev => {
-        const st = statusTag(ev.status);
-        return `
-          <div class="card ${st.cls === 'live' ? 'live' : st.cls === 'final' ? 'final' : ''}">
-            <div class="card-head">
-              <span class="sport">${sportIcon(ev.sport)} ${esc(ev.sport)}</span>
-              <span class="status ${st.cls}">${st.label}</span>
+    var wrap = $('overviewMatches');
+    if (wrap) {
+      if (events.length === 0) {
+        wrap.innerHTML = '<div class="empty">No fixtures stored yet. Sync live data from Data Connectors.</div>';
+      } else {
+        wrap.innerHTML = events.map(ev => {
+          const st = statusTag(ev.status);
+          return `
+            <div class="card ${st.cls === 'live' ? 'live' : st.cls === 'final' ? 'final' : ''}">
+              <div class="card-head">
+                <span class="sport">${sportIcon(ev.sport)} ${esc(ev.sport)}</span>
+                <span class="status ${st.cls}">${st.label}</span>
+              </div>
+              <span class="league">${esc(ev.competition || ev.sport)}</span>
+              <div class="teams">
+                <div class="team"><b>${esc(ev.home)}</b><span class="sc">${ev.home_score != null ? ev.home_score : '—'}</span></div>
+                <span class="vs">vs</span>
+                <div class="team right"><b>${esc(ev.away)}</b><span class="sc">${ev.away_score != null ? ev.away_score : '—'}</span></div>
+              </div>
+              <div class="oddsrow">
+                <div class="odd"><div class="lbl">Starts</div><div class="pr">${fmtTime(ev.commence_time)}</div></div>
+                <div class="odd"><div class="lbl">Source</div><div class="pr">${esc(ev.source || 'ESPN')}</div></div>
+              </div>
             </div>
-            <span class="league">${esc(ev.competition || ev.sport)}</span>
-            <div class="teams">
-              <div class="team"><b>${esc(ev.home)}</b><span class="sc">${ev.home_score != null ? ev.home_score : '—'}</span></div>
-              <span class="vs">vs</span>
-              <div class="team right"><b>${esc(ev.away)}</b><span class="sc">${ev.away_score != null ? ev.away_score : '—'}</span></div>
-            </div>
-            <div class="oddsrow">
-              <div class="odd"><div class="lbl">Starts</div><div class="pr">${fmtTime(ev.commence_time)}</div></div>
-              <div class="odd"><div class="lbl">Source</div><div class="pr">${esc(ev.source || 'ESPN')}</div></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
   } catch (e) {
-    $('overviewMatches').innerHTML = '<div class="empty">Unable to load fixtures.</div>';
+    var wrap2 = $('overviewMatches');
+    if (wrap2) wrap2.innerHTML = '<div class="empty">Unable to load fixtures.</div>';
   }
 
   $on('heroBuild', 'click', async () => {
@@ -1312,9 +1321,13 @@ async function renderSettings(el) {
 }
 
 async function render() {
-  const el = getContentEl();
-  el.innerHTML = '<div class="empty">Loading workspace…</div>';
+  var el = getContentEl();
+  if (!el) {
+    console.error('render: no content element found');
+    return;
+  }
   try {
+    el.innerHTML = '<div class="empty">Loading workspace…</div>';
     if (state.view === 'overview') await renderOverview(el);
     else if (state.view === 'match-centre') await renderMatchCentre(el);
     else if (state.view === 'predictions') await renderPredictions(el);
@@ -1325,7 +1338,11 @@ async function render() {
     else if (state.view === 'settings') await renderSettings(el);
     else await renderOverview(el);
   } catch (e) {
-    el.innerHTML = '<div class="panel"><b>Unable to load view</b><div class="desc">' + esc(e.message) + '</div></div>';
+    if (el && el.innerHTML !== undefined) {
+      el.innerHTML = '<div class="panel"><b>Unable to load view</b><div class="desc">' + esc(e.message) + '</div></div>';
+    }
+    setActiveNav(state.view);
+    return;
   }
   setActiveNav(state.view);
 }
